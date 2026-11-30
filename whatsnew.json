@@ -1,144 +1,136 @@
 {
   "ver": "1.6.8",
-  "date": "2026-11-28",
-  "summary": "【修了什么】今天没有对外功能改动，版本仍是 1.6.8，之前「任务汇报完就变灰」的修正继续有效。【优化/新增了什么】今日无新增功能，把几条排查经验固化成了标准检查点。【自我学习到了什么】学自内部经验库：①连接失败只花一两毫秒，多半是那个端口根本没在监听，不是网速慢；②监控要测用户真实走的那条路，别测自己方便的那条；③延迟呈规律锯齿、最小值只有一两毫秒，是设备息屏省电，别乱改设置；④探端口通不通，先拿一个必然不存在的端口做对照。⑤自检脚本必须把结果写进固定文件，只打印在屏幕上等于没测。",
+  "date": "2026-11-30",
+  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】今日无对外功能改动，早前「任务汇报完就变灰」的问题修复继续保持有效。【优化/新增了什么】把几条排障经验固定成了标准检查点。【自我学习到了什么】学自内部经验库：①别的系统往你库里写数据，先看这条数据多老了、有没有时间戳能拦——没有时效闸就当脏数据，不许覆盖人工改对的值；②把一张表当依据之前，先用分组聚合成唯一一行再比数，数对不上先怀疑表本身有重复，别急着怀疑结论；③兜底和巡检脚本只能认明确的成功标记，不能「有输出就算完」；④清理文件前先列清单，别人产生的、历史版本的、还能当回滚点的文件一律留着。",
   "sections": {
     "skills": [],
     "bugs": [],
     "lessons": [
-      "「连不上」先看失败花了多久：一两毫秒就失败，通常是那个端口根本没在监听，不是网速慢；真超时要等好几秒。",
-      "监控要测用户实际走的那条路：测自己方便的那条，容易报出一堆假警报，而用户那边其实好得很。",
-      "延迟出现规律的锯齿、最小值只有一两毫秒，多半是设备息屏省电，别急着改设置。",
-      "判断端口通不通，先拿一个必然不存在的端口做对照：连它都显示「通」，说明中间有设备在替你应答，后面所有结论都不作数。",
-      "自检脚本一定要把结果写进固定文件：只在屏幕上打印，定时跑起来什么都不剩，最后你会一直等一个根本不会出现的结果。"
+      "别的系统往你的库里写数据，先查两件事：这条数据多老了、有没有时间戳能拦住。没有时效闸就当脏数据，绝不许它盖掉人工改对的值。",
+      "拿一张表当判断依据前，先按唯一键聚合成一行再比数；数字对不上，先怀疑表里有重复行，而不是先怀疑自己的结论。",
+      "兜底脚本和巡检脚本只能认明确的成功标记。「有输出就算完成」这种判据，会在最该救命的时候罢工，等于没写。",
+      "删文件前先列一份「打算删什么」的清单。别人创建的、历史版本的、还能当回滚点的文件一律留着，拿不准就留。",
+      "一个对外功能装好了没有，要拿用户视角真跑一次、看数据有没有落库；脚本自报「已装好」不算验收。",
+      "请求莫名失败时，先审自己那把尺子：阈值、超时、重试、判据对不对，别一上来就换模型换服务——那只会让同样的毛病换个地方冒出来。"
     ]
   },
   "i18n": {
     "en": {
-      "summary": "[Fixed] No user-facing changes today; the version stays 1.6.8 and the earlier fix for \"a task turning grey right after it finished reporting\" still applies. [New/Improved] Nothing new today — a few troubleshooting lessons were turned into fixed checkpoints. [What we learned] From our own experience library: (1) if a connection fails in one or two milliseconds, the port usually isn't listening at all — it isn't slow networking; (2) monitor the path users actually take, not the one that's convenient for you; (3) a delay with a regular sawtooth pattern and a minimum of one or two milliseconds means the device is asleep saving power — don't touch the settings; (4) before claiming a port is open, test one that certainly doesn't exist as a control.⑤ a self-check script must write its results to a fixed file — printing to the screen alone means nothing was really tested.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "When something \"can't connect\", first check how long the failure took: one or two milliseconds means that port isn't listening at all, not that the network is slow; a real timeout takes seconds.",
-          "Monitor the path users actually take: testing the convenient path produces piles of false alarms while users are perfectly fine.",
-          "A delay with a regular sawtooth pattern and a minimum of one or two milliseconds usually means the device is asleep saving power — don't rush to change settings.",
-          "Before judging whether a port is reachable, test a port that certainly doesn't exist as a control: if even that shows \"open\", something in the middle is answering for you and every later conclusion is void.",
-          "A self-check script must always write its results to a fixed file: if it only prints to the screen, a scheduled run leaves nothing behind and you end up waiting forever for a result that will never come."
-        ]
-      }
+      "summary": "No new release today — the version stays 1.6.8. [Fixed] No user-facing changes; the earlier fix for \"a task turning grey right after it finished reporting\" is still in effect. [New/Improved] A few troubleshooting lessons were turned into fixed checkpoints. [What we learned] From our own experience library: (1) when another system writes into your database, first ask how old the data is and whether a timestamp can block it — with no freshness check, treat it as dirty data and never let it overwrite a value a human corrected; (2) before trusting a table, group it down to one row per key and compare counts — if the numbers disagree, suspect duplicate rows before doubting your conclusion; (3) fallback and health-check scripts must only accept an explicit success marker, never \"it printed something, so it must be done\"; (4) list what you plan to delete before deleting — other people's files, older versions, and anything that could serve as a rollback point stay.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "When another system writes into your database, check two things first: how old is this data, and is there a timestamp that can block it? Without a freshness check, treat it as dirty data and never let it overwrite a value a human corrected.",
+        "Before treating a table as evidence, group it down to one row per key and compare counts. If the numbers disagree, suspect duplicate rows first — not your conclusion.",
+        "Fallback and health-check scripts must only accept an explicit success marker. \"It printed something, so it must be done\" fails exactly when it matters most — which is the same as not writing it at all.",
+        "Before deleting files, write down what you plan to delete. Files created by others, older versions, and anything that could serve as a rollback point stay — when in doubt, keep it.",
+        "To know whether a user-facing feature really works, run it once from the user's side and check that the data actually landed in the database. A script saying \"installed\" is not acceptance.",
+        "When requests fail for no clear reason, audit your own ruler first: thresholds, timeouts, retries, and success criteria. Swapping models or services just moves the same problem somewhere else."
+      ]
     },
     "ja": {
-      "summary": "【修正】本日はユーザー向けの機能変更はありません。バージョンは 1.6.8 のままで、以前の「報告が終わった直後にタスクが灰色になる」修正は引き続き有効です。【最適化/新規】本日新規機能はありませんが、いくつかの調査ノウハウを標準チェック項目として固定しました。【自主学習】自社の経験庫より：①接続失敗が1〜2ミリ秒で返るなら、そのポートがそもそも待ち受けていない可能性が高く、回線が遅いわけではない。②監視はユーザーが実際に通る経路で行い、自分に都合のよい経路で測らない。③遅延が規則的なノコギリ状で最小値が1〜2ミリ秒なら、端末が省電力で休んでいるだけなので設定をいじらない。④ポートの疎通判定は、必ず存在しないポートを対照として先に試す。⑤自己点検のスクリプトは結果を必ず決まったファイルに書き出す。画面に表示するだけでは、実質何も測れていない。",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "「つながらない」と言われたら、まず失敗までの時間を見る。1〜2ミリ秒で失敗するなら、そのポートが待ち受けていないのが原因で、回線が遅いわけではない。本当のタイムアウトは数秒かかる。",
-          "監視はユーザーが実際に通る経路で行う。自分に都合のよい経路で測ると、ユーザー側は何も問題ないのに誤警報が山ほど出る。",
-          "遅延が規則的なノコギリ状で、最小値が1〜2ミリ秒しかないなら、端末が省電力で休んでいるだけのことが多い。慌てて設定を変えない。",
-          "ポートが通るかどうかを判断する前に、必ず存在しないポートを対照として試す。それすら「通る」と出るなら、途中の機器が代わりに応答しており、その後の結論はすべて無効になる。",
-          "自己点検のスクリプトは必ず結果を決まったファイルに書き出す。画面に表示するだけだと、定時実行では何も残らず、永遠に来ない結果を待ち続けることになる。"
-        ]
-      }
+      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】ユーザー向けの変更はありません。以前の「タスクが報告直後にグレーになる」問題の修正は引き続き有効です。【改善・追加】いくつかのトラブルシューティングの経験を標準チェック項目として固定しました。【自分から学んだこと】自社の経験ライブラリより：①他のシステムがあなたのデータベースに書き込むときは、まずそのデータがどれだけ古いか、ブロックできるタイムスタンプがあるかを確認する。鮮度チェックがなければ汚れたデータとして扱い、人が直した値を上書きさせない。②テーブルを根拠にする前に、キーごとに1行へ集約してから件数を比べる。数字が合わないときは、結論より先に重複行を疑う。③フォールバックや監視スクリプトは明確な成功マーカーだけを認める。「出力があったから完了」は一番必要なときに機能しない。④削除する前に削除予定リストを作る。他人が作ったファイル、旧バージョン、ロールバックポイントになるものは残す。",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "他のシステムがあなたのデータベースに書き込むときは、まず二つ確認する：このデータはどれだけ古いか、ブロックできるタイムスタンプはあるか。鮮度チェックがなければ汚れたデータとして扱い、人が直した値を絶対に上書きさせない。",
+        "テーブルを判断の根拠にする前に、一意キーで1行に集約してから件数を比べる。数字が合わないときは、自分の結論ではなく重複行をまず疑う。",
+        "フォールバックや監視のスクリプトは、明確な成功マーカーだけを認める。「出力があったから完了」という判定は、一番必要な場面で機能しない——書かないのと同じ。",
+        "ファイルを削除する前に「何を削除するか」のリストを作る。他人が作ったもの、旧バージョン、ロールバックポイントになるものは残す。迷ったら残す。",
+        "ユーザー向け機能が本当に動くかは、ユーザーの立場で一度実際に動かし、データがデータベースに入ったかを見る。スクリプトが「導入済み」と言うだけでは検収にならない。",
+        "理由もなくリクエストが失敗するときは、まず自分のものさしを疑う：しきい値、タイムアウト、リトライ、成功判定。モデルやサービスを替えても、同じ問題が別の場所で起きるだけ。"
+      ]
     },
     "ko": {
-      "summary": "【수정】오늘은 사용자에게 보이는 기능 변경이 없습니다. 버전은 1.6.8 그대로이며, 이전의 「보고가 끝나자마자 작업이 회색으로 바뀌던」 수정은 계속 적용됩니다. 【최적화/신규】오늘 새 기능은 없지만 몇 가지 점검 노하우를 표준 확인 항목으로 고정했습니다. 【스스로 배운 것】자체 경험 저장소에서: ①연결 실패가 1~2밀리초 만에 끝나면 그 포트가 아예 수신 대기 중이 아닐 가능성이 크며, 회선이 느린 것이 아니다. ②모니터링은 사용자가 실제로 지나는 경로로 하고, 내게 편한 경로로 재지 않는다. ③지연이 규칙적인 톱니 모양이고 최솟값이 1~2밀리초라면 기기가 절전으로 쉬는 중이니 설정을 건드리지 않는다. ④포트 연결 여부를 판단하기 전에 반드시 존재하지 않는 포트를 대조군으로 먼저 시험한다.⑤ 자체 점검 스크립트는 결과를 반드시 지정한 파일에 기록해야 한다. 화면에 출력만 하면 측정한 것이 아니다.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "「연결이 안 된다」는 말을 들으면 먼저 실패까지 걸린 시간을 본다. 1~2밀리초 만에 실패하면 그 포트가 수신 대기 중이 아닌 것이지 회선이 느린 것이 아니다. 진짜 타임아웃은 몇 초가 걸린다.",
-          "모니터링은 사용자가 실제로 지나는 경로로 한다. 내게 편한 경로로 재면 사용자 쪽은 멀쩡한데 잘못된 경보만 잔뜩 쌓인다.",
-          "지연이 규칙적인 톱니 모양이고 최솟값이 1~2밀리초뿐이면 기기가 절전으로 쉬는 중인 경우가 많다. 서둘러 설정을 바꾸지 않는다.",
-          "포트가 열려 있는지 판단하기 전에 반드시 존재하지 않는 포트를 대조군으로 시험한다. 그것까지 「열림」으로 나오면 중간 장비가 대신 응답하는 것이므로 이후 결론은 모두 무효다.",
-          "자체 점검 스크립트는 결과를 반드시 지정한 파일에 기록해야 한다. 화면에 출력만 하면 정기 실행 시 아무것도 남지 않아, 영원히 오지 않을 결과를 기다리게 된다."
-        ]
-      }
+      "summary": "오늘 새 버전은 없습니다. 버전은 1.6.8 그대로입니다. [수정] 사용자에게 보이는 변경은 없으며, 이전에 고친 \"작업이 보고 직후 회색으로 변하는\" 문제의 수정은 계속 유효합니다. [개선/추가] 몇 가지 장애 대응 경험을 표준 점검 항목으로 고정했습니다. [스스로 배운 것] 자체 경험 라이브러리에서: ①다른 시스템이 당신의 데이터베이스에 쓸 때는 먼저 그 데이터가 얼마나 오래됐는지, 막을 수 있는 타임스탬프가 있는지 확인하세요. 신선도 검사가 없으면 오염된 데이터로 보고, 사람이 고친 값을 덮어쓰게 두지 마세요. ②테이블을 근거로 삼기 전에 키별로 한 행으로 묶어 개수를 비교하세요. 숫자가 맞지 않으면 결론보다 중복 행을 먼저 의심하세요. ③폴백·점검 스크립트는 명확한 성공 표시만 인정해야 합니다. \"출력이 있으니 완료\"는 가장 필요한 순간에 작동하지 않습니다. ④삭제 전에 삭제 목록을 만드세요. 남이 만든 파일, 이전 버전, 롤백 지점이 될 수 있는 것은 남깁니다.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "다른 시스템이 당신의 데이터베이스에 쓸 때는 두 가지를 먼저 확인하세요: 이 데이터가 얼마나 오래됐는지, 막을 수 있는 타임스탬프가 있는지. 신선도 검사가 없으면 오염된 데이터로 보고, 사람이 고친 값을 절대 덮어쓰지 못하게 하세요.",
+        "테이블을 판단 근거로 삼기 전에 고유 키로 한 행으로 묶은 뒤 개수를 비교하세요. 숫자가 맞지 않으면 자신의 결론이 아니라 중복 행을 먼저 의심하세요.",
+        "폴백·점검 스크립트는 명확한 성공 표시만 인정해야 합니다. \"출력이 있으니 완료\"라는 판정은 가장 필요한 순간에 작동하지 않습니다 — 쓰지 않은 것과 같습니다.",
+        "파일을 지우기 전에 \"무엇을 지울지\" 목록을 만드세요. 남이 만든 것, 이전 버전, 롤백 지점이 될 수 있는 것은 남깁니다. 애매하면 남기세요.",
+        "사용자 기능이 실제로 작동하는지는 사용자 입장에서 한 번 직접 돌려 보고 데이터가 데이터베이스에 들어갔는지 확인해야 합니다. 스크립트가 \"설치됨\"이라고 말하는 것은 검수가 아닙니다.",
+        "이유 없이 요청이 실패할 때는 먼저 자신의 자를 점검하세요: 임계값, 타임아웃, 재시도, 성공 판정. 모델이나 서비스를 바꿔도 같은 문제가 다른 곳에서 다시 나타날 뿐입니다."
+      ]
     },
     "es": {
-      "summary": "【Corregido】Hoy no hay cambios visibles para el usuario; la versión sigue en 1.6.8 y la corrección anterior («una tarea se volvía gris justo al terminar de informar») sigue vigente. 【Mejoras/Novedades】Hoy no hay funciones nuevas, pero varias lecciones de diagnóstico quedaron fijadas como puntos de control estándar. 【Lo que aprendimos】De nuestra propia experiencia: ①si una conexión falla en uno o dos milisegundos, lo más probable es que ese puerto no esté escuchando, no que la red vaya lenta; ②hay que monitorizar el camino que usan de verdad los usuarios, no el que nos resulta cómodo; ③una latencia con sierra regular y un mínimo de uno o dos milisegundos suele significar que el equipo está dormido ahorrando energía: no toques los ajustes; ④antes de afirmar que un puerto está abierto, prueba uno que seguro no existe como control.⑤ un script de autocomprobación debe escribir sus resultados en un archivo fijo: imprimir solo en pantalla equivale a no haber probado nada.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "Cuando algo «no conecta», primero mira cuánto tardó en fallar: uno o dos milisegundos significa que ese puerto no está escuchando, no que la red sea lenta; un tiempo de espera real tarda segundos.",
-          "Monitoriza el camino que usan de verdad los usuarios: medir el camino cómodo genera montones de falsas alarmas mientras el usuario está perfectamente bien.",
-          "Una latencia con sierra regular y un mínimo de uno o dos milisegundos suele ser el equipo dormido ahorrando energía; no corras a cambiar ajustes.",
-          "Antes de juzgar si un puerto es alcanzable, prueba uno que seguro no existe como control: si hasta ese sale «abierto», algo en medio responde por ti y todas las conclusiones posteriores quedan anuladas.",
-          "Un script de autocomprobación debe escribir siempre sus resultados en un archivo fijo: si solo imprime en pantalla, una ejecución programada no deja nada y acabas esperando para siempre un resultado que nunca llegará."
-        ]
-      }
+      "summary": "Hoy no hay versión nueva: sigue siendo la 1.6.8. [Corregido] Sin cambios visibles para el usuario; la corrección anterior de \"la tarea se pone gris justo después de informar\" sigue vigente. [Mejorado/Nuevo] Convertimos varias lecciones de diagnóstico en puntos de control fijos. [Lo que aprendimos] De nuestra propia biblioteca de experiencia: (1) cuando otro sistema escribe en tu base de datos, primero pregunta qué tan viejo es el dato y si hay una marca de tiempo que pueda bloquearlo: sin control de frescura, trátalo como dato sucio y no dejes que sobrescriba un valor corregido a mano; (2) antes de fiarte de una tabla, agrúpala a una fila por clave y compara recuentos: si no cuadran, sospecha de filas duplicadas antes que de tu conclusión; (3) los scripts de respaldo y de monitoreo solo deben aceptar una marca explícita de éxito, nunca \"imprimió algo, así que ya está\"; (4) haz una lista de lo que vas a borrar antes de borrar: los archivos de otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "Cuando otro sistema escribe en tu base de datos, revisa dos cosas primero: qué tan viejo es el dato y si hay una marca de tiempo que pueda bloquearlo. Sin control de frescura, trátalo como dato sucio y nunca dejes que sobrescriba un valor corregido a mano.",
+        "Antes de usar una tabla como evidencia, agrúpala a una fila por clave y compara recuentos. Si los números no cuadran, sospecha primero de filas duplicadas, no de tu conclusión.",
+        "Los scripts de respaldo y de monitoreo solo deben aceptar una marca explícita de éxito. \"Imprimió algo, así que ya está\" falla justo cuando más importa, que es lo mismo que no haberlo escrito.",
+        "Antes de borrar archivos, escribe qué piensas borrar. Los archivos de otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan; si dudas, consérvalo.",
+        "Para saber si una función para el usuario funciona de verdad, pruébala una vez desde el lado del usuario y comprueba que el dato llegó a la base de datos. Que un script diga \"instalado\" no es aceptación.",
+        "Cuando las peticiones fallan sin motivo claro, revisa primero tu propia regla: umbrales, tiempos de espera, reintentos y criterios de éxito. Cambiar de modelo o de servicio solo mueve el mismo problema a otro sitio."
+      ]
     },
     "fr": {
-      "summary": "【Corrigé】Aucun changement visible pour l'utilisateur aujourd'hui ; la version reste 1.6.8 et la correction précédente (« une tâche passait en gris dès qu'elle finissait de rendre compte ») reste active. 【Optimisations/Nouveautés】Aucune nouveauté aujourd'hui, mais plusieurs leçons de diagnostic ont été figées en points de contrôle standards. 【Ce que nous avons appris】D'après notre propre expérience : ①si une connexion échoue en un ou deux millisecondes, c'est probablement que le port n'écoute pas du tout, pas que le réseau est lent ; ②il faut surveiller le chemin que prennent réellement les utilisateurs, pas celui qui nous arrange ; ③une latence en dents de scie régulière avec un minimum d'un ou deux millisecondes signifie souvent que l'appareil dort pour économiser l'énergie : ne touchez pas aux réglages ; ④avant d'affirmer qu'un port est ouvert, testez-en un qui n'existe sûrement pas comme témoin.⑤ un script d'auto-vérification doit écrire ses résultats dans un fichier fixe : un simple affichage à l'écran revient à n'avoir rien testé.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "Quand « ça ne se connecte pas », regardez d'abord combien de temps l'échec a pris : un ou deux millisecondes veut dire que le port n'écoute pas, pas que le réseau est lent ; un vrai délai d'attente prend des secondes.",
-          "Surveillez le chemin que prennent réellement les utilisateurs : mesurer le chemin pratique produit des tas de fausses alertes alors que l'utilisateur va très bien.",
-          "Une latence en dents de scie régulière avec un minimum d'un ou deux millisecondes, c'est souvent l'appareil endormi en économie d'énergie ; ne changez pas les réglages à la hâte.",
-          "Avant de juger qu'un port est joignable, testez-en un qui n'existe sûrement pas comme témoin : si même celui-là sort « ouvert », un équipement intermédiaire répond à votre place et toutes les conclusions suivantes sont nulles.",
-          "Un script d'auto-vérification doit toujours écrire ses résultats dans un fichier fixe : s'il ne fait qu'afficher à l'écran, une exécution planifiée ne laisse rien et vous attendez indéfiniment un résultat qui n'arrivera jamais."
-        ]
-      }
+      "summary": "Pas de nouvelle version aujourd'hui : elle reste la 1.6.8. [Corrigé] Aucun changement visible pour l'utilisateur ; le correctif précédent sur « la tâche devient grise juste après avoir rendu compte » reste actif. [Amélioré/Ajouté] Plusieurs leçons de dépannage ont été transformées en points de contrôle fixes. [Ce que nous avons appris] De notre propre bibliothèque d'expérience : (1) quand un autre système écrit dans votre base, demandez d'abord quel âge a la donnée et si un horodatage peut la bloquer : sans contrôle de fraîcheur, traitez-la comme une donnée sale et ne la laissez jamais écraser une valeur corrigée à la main ; (2) avant de vous fier à une table, regroupez-la en une ligne par clé et comparez les comptages : si les chiffres ne concordent pas, soupçonnez des lignes en double avant de douter de votre conclusion ; (3) les scripts de secours et de surveillance ne doivent accepter qu'un marqueur de succès explicite, jamais « ça a affiché quelque chose, donc c'est fini » ; (4) listez ce que vous comptez supprimer avant de supprimer : les fichiers des autres, les anciennes versions et tout ce qui peut servir de point de restauration restent.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "Quand un autre système écrit dans votre base, vérifiez d'abord deux choses : quel âge a la donnée et si un horodatage peut la bloquer. Sans contrôle de fraîcheur, traitez-la comme une donnée sale et ne la laissez jamais écraser une valeur corrigée à la main.",
+        "Avant de traiter une table comme une preuve, regroupez-la en une ligne par clé et comparez les comptages. Si les chiffres ne concordent pas, soupçonnez d'abord des lignes en double, pas votre conclusion.",
+        "Les scripts de secours et de surveillance ne doivent accepter qu'un marqueur de succès explicite. « Ça a affiché quelque chose, donc c'est fini » échoue précisément au moment où ça compte, ce qui revient à ne pas l'avoir écrit.",
+        "Avant de supprimer des fichiers, écrivez ce que vous comptez supprimer. Les fichiers des autres, les anciennes versions et tout ce qui peut servir de point de restauration restent ; en cas de doute, gardez.",
+        "Pour savoir si une fonction destinée à l'utilisateur marche vraiment, exécutez-la une fois du point de vue de l'utilisateur et vérifiez que la donnée est bien arrivée en base. Un script qui dit « installé » n'est pas une validation.",
+        "Quand des requêtes échouent sans raison claire, auditez d'abord votre propre règle : seuils, délais, réessais et critères de succès. Changer de modèle ou de service ne fait que déplacer le même problème ailleurs."
+      ]
     },
     "de": {
-      "summary": "【Behoben】Heute keine sichtbaren Änderungen für Nutzer; die Version bleibt 1.6.8, und die frühere Korrektur (« eine Aufgabe wurde grau, sobald sie ihren Bericht abgegeben hatte ») gilt weiter. 【Verbessert/Neu】Heute nichts Neues, aber einige Diagnose-Lehren wurden zu festen Prüfpunkten gemacht. 【Was wir gelernt haben】Aus unserem eigenen Erfahrungsschatz: ①Scheitert eine Verbindung in ein bis zwei Millisekunden, lauscht der Port meist gar nicht — das Netz ist nicht langsam; ②überwachen muss man den Weg, den Nutzer tatsächlich gehen, nicht den bequemen; ③eine Latenz mit regelmäßiger Sägezahnform und einem Minimum von ein bis zwei Millisekunden heißt meist, das Gerät schläft im Energiesparmodus — Finger weg von den Einstellungen; ④bevor man einen Port als offen bezeichnet, testet man einen, den es sicher nicht gibt, als Kontrolle.⑤ Ein Selbstprüfungs-Skript muss seine Ergebnisse in eine feste Datei schreiben — nur auf dem Bildschirm ausgeben heißt, nichts geprüft zu haben.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "Wenn etwas «keine Verbindung bekommt», zuerst schauen, wie lange der Fehlschlag gedauert hat: ein bis zwei Millisekunden heißt, der Port lauscht gar nicht, nicht dass das Netz langsam ist; ein echtes Timeout dauert Sekunden.",
-          "Überwachen muss man den Weg, den Nutzer tatsächlich gehen: den bequemen Weg zu messen erzeugt Berge falscher Alarme, während beim Nutzer alles bestens läuft.",
-          "Eine Latenz mit regelmäßiger Sägezahnform und einem Minimum von nur ein bis zwei Millisekunden ist meist ein schlafendes Gerät im Energiesparmodus — nicht hastig an den Einstellungen drehen.",
-          "Bevor man beurteilt, ob ein Port erreichbar ist, testet man einen Port, den es sicher nicht gibt, als Kontrolle: zeigt selbst der «offen», antwortet ein Gerät dazwischen für einen, und alle folgenden Schlüsse sind ungültig.",
-          "Ein Selbstprüfungs-Skript muss seine Ergebnisse immer in eine feste Datei schreiben: gibt es nur auf dem Bildschirm aus, bleibt bei einem geplanten Lauf nichts übrig und man wartet ewig auf ein Ergebnis, das nie kommt."
-        ]
-      }
+      "summary": "Heute keine neue Version – es bleibt bei 1.6.8. [Behoben] Keine sichtbaren Änderungen; der frühere Fix für „Aufgabe wird direkt nach der Meldung grau\" gilt weiter. [Verbessert/Neu] Ein paar Fehlersuche-Lehren wurden zu festen Prüfpunkten gemacht. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) Wenn ein anderes System in deine Datenbank schreibt, frag zuerst, wie alt die Daten sind und ob ein Zeitstempel sie blockieren kann – ohne Frischeprüfung behandle sie als Schmuddeldaten und lass sie niemals einen von Hand korrigierten Wert überschreiben; (2) bevor du einer Tabelle traust, fasse sie auf eine Zeile pro Schlüssel zusammen und vergleiche die Anzahl – stimmen die Zahlen nicht, verdächtige zuerst doppelte Zeilen, nicht deine Schlussfolgerung; (3) Fallback- und Überwachungsskripte dürfen nur eine eindeutige Erfolgsmarke akzeptieren, nie „es hat etwas ausgegeben, also fertig\"; (4) schreib vor dem Löschen auf, was du löschen willst – Dateien anderer, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "Wenn ein anderes System in deine Datenbank schreibt, prüfe zuerst zwei Dinge: wie alt die Daten sind und ob ein Zeitstempel sie blockieren kann. Ohne Frischeprüfung behandle sie als Schmuddeldaten und lass sie niemals einen von Hand korrigierten Wert überschreiben.",
+        "Bevor du eine Tabelle als Beleg nimmst, fasse sie auf eine Zeile pro Schlüssel zusammen und vergleiche die Anzahl. Stimmen die Zahlen nicht, verdächtige zuerst doppelte Zeilen – nicht deine Schlussfolgerung.",
+        "Fallback- und Überwachungsskripte dürfen nur eine eindeutige Erfolgsmarke akzeptieren. „Es hat etwas ausgegeben, also fertig\" versagt genau dann, wenn es zählt – das ist, als hätte man es nie geschrieben.",
+        "Schreib vor dem Löschen von Dateien auf, was du löschen willst. Dateien anderer, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben; im Zweifel behalten.",
+        "Ob eine Funktion für Nutzer wirklich läuft, prüfst du, indem du sie einmal aus Nutzersicht ausführst und nachsiehst, ob die Daten wirklich in der Datenbank landen. Ein Skript, das „installiert\" sagt, ist keine Abnahme.",
+        "Wenn Anfragen ohne klaren Grund scheitern, prüfe zuerst dein eigenes Maß: Schwellenwerte, Timeouts, Wiederholungen und Erfolgskriterien. Modell oder Dienst zu wechseln verschiebt dasselbe Problem nur woandershin."
+      ]
     },
     "ru": {
-      "summary": "【Исправлено】Сегодня изменений для пользователей нет; версия остаётся 1.6.8, а прежнее исправление («задача становилась серой сразу после отчёта») продолжает действовать. 【Улучшено/Новое】Нового сегодня нет, но несколько уроков диагностики закреплены как стандартные пункты проверки. 【Чему мы научились】Из собственного опыта: ①если соединение падает за одну-две миллисекунды, скорее всего порт вообще не слушается, а не «медленная сеть»; ②проверять надо тот путь, которым реально идут пользователи, а не удобный нам; ③задержка с ровной пилообразной формой и минимумом в одну-две миллисекунды обычно означает, что устройство спит в режиме экономии — не трогайте настройки; ④прежде чем говорить, что порт открыт, проверьте заведомо несуществующий порт как контроль.⑤ скрипт самопроверки обязан записывать результат в отдельный файл: вывод только на экран равносилен отсутствию проверки.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "Когда «не подключается», сначала смотрите, сколько длился сбой: одна-две миллисекунды означают, что порт не слушается, а не что сеть медленная; настоящее ожидание длится секунды.",
-          "Проверяйте тот путь, которым реально идут пользователи: измерение удобного пути рождает горы ложных тревог, хотя у пользователя всё в порядке.",
-          "Задержка с ровной пилообразной формой и минимумом всего в одну-две миллисекунды — чаще всего устройство спит в режиме экономии; не спешите менять настройки.",
-          "Прежде чем судить, доступен ли порт, проверьте заведомо несуществующий порт как контроль: если даже он показывает «открыт», значит, отвечает какое-то устройство посередине, и все дальнейшие выводы недействительны.",
-          "Скрипт самопроверки обязан всегда записывать результат в отдельный файл: если он только печатает на экран, при запуске по расписанию ничего не остаётся, и вы бесконечно ждёте результат, который никогда не придёт."
-        ]
-      }
+      "summary": "Сегодня нового релиза нет — версия остаётся 1.6.8. [Исправлено] Видимых изменений нет; прежнее исправление «задача становится серой сразу после отчёта» продолжает действовать. [Улучшено/Добавлено] Несколько уроков по диагностике превращены в постоянные контрольные пункты. [Чему мы научились] Из нашей библиотеки опыта: (1) когда другая система пишет в вашу базу, сначала спросите, насколько стары данные и есть ли отметка времени, которая может их заблокировать: без проверки свежести считайте их грязными и не позволяйте перезаписывать значение, исправленное вручную; (2) прежде чем опираться на таблицу, сгруппируйте её до одной строки на ключ и сравните количество: если числа не сходятся, сначала подозревайте дубли строк, а не свой вывод; (3) резервные и проверочные скрипты должны принимать только явный признак успеха, а не «что-то вывело, значит готово»; (4) перед удалением составьте список того, что собираетесь удалить: чужие файлы, старые версии и всё, что может служить точкой отката, остаются.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "Когда другая система пишет в вашу базу, сначала проверьте две вещи: насколько стары данные и есть ли отметка времени, которая может их заблокировать. Без проверки свежести считайте их грязными и никогда не позволяйте перезаписывать значение, исправленное вручную.",
+        "Прежде чем считать таблицу доказательством, сгруппируйте её до одной строки на ключ и сравните количество. Если числа не сходятся, сначала подозревайте дубли строк, а не свой вывод.",
+        "Резервные и проверочные скрипты должны принимать только явный признак успеха. «Что-то вывело, значит готово» ломается именно тогда, когда это нужнее всего, — это то же самое, что не писать его вовсе.",
+        "Перед удалением файлов запишите, что собираетесь удалить. Чужие файлы, старые версии и всё, что может служить точкой отката, остаются; сомневаетесь — оставьте.",
+        "Понять, действительно ли функция для пользователя работает, можно, только запустив её один раз с точки зрения пользователя и проверив, что данные дошли до базы. Слова скрипта «установлено» — не приёмка.",
+        "Когда запросы падают без явной причины, сначала проверьте свою же линейку: пороги, таймауты, повторы и критерии успеха. Смена модели или сервиса лишь переносит ту же проблему в другое место."
+      ]
     },
     "pt": {
-      "summary": "【Corrigido】Hoje não há mudanças visíveis para o usuário; a versão continua 1.6.8 e a correção anterior («uma tarefa ficava cinza assim que terminava de reportar») segue valendo. 【Melhorias/Novidades】Nada novo hoje, mas algumas lições de diagnóstico viraram pontos de verificação fixos. 【O que aprendemos】Da nossa própria experiência: ①se uma conexão falha em um ou dois milissegundos, provavelmente aquela porta não está escutando — não é rede lenta; ②é preciso monitorar o caminho que os usuários realmente usam, não o que é conveniente para nós; ③uma latência em dente de serra regular com mínimo de um ou dois milissegundos costuma ser o aparelho dormindo para economizar energia: não mexa nas configurações; ④antes de afirmar que uma porta está aberta, teste uma que certamente não existe como controle.⑤ um script de autoverificação precisa gravar o resultado num arquivo fixo: imprimir só na tela equivale a não ter testado nada.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "Quando algo «não conecta», veja primeiro quanto tempo a falha levou: um ou dois milissegundos significa que a porta não está escutando, não que a rede esteja lenta; um tempo limite de verdade leva segundos.",
-          "Monitore o caminho que os usuários realmente usam: medir o caminho conveniente gera montes de alarmes falsos enquanto o usuário está perfeitamente bem.",
-          "Uma latência em dente de serra regular com mínimo de apenas um ou dois milissegundos costuma ser o aparelho dormindo para economizar energia; não corra para mudar configurações.",
-          "Antes de julgar se uma porta é alcançável, teste uma porta que certamente não existe como controle: se até ela aparece «aberta», algo no meio está respondendo por você e todas as conclusões seguintes ficam inválidas.",
-          "Um script de autoverificação precisa sempre gravar o resultado num arquivo fixo: se apenas imprime na tela, uma execução agendada não deixa nada e você fica esperando para sempre um resultado que nunca vem."
-        ]
-      }
+      "summary": "Hoje não há versão nova — continua a 1.6.8. [Corrigido] Sem mudanças visíveis para o usuário; a correção anterior de \"a tarefa fica cinza logo após reportar\" continua valendo. [Melhorado/Novo] Algumas lições de diagnóstico viraram pontos de verificação fixos. [O que aprendemos] Da nossa própria biblioteca de experiência: (1) quando outro sistema escreve no seu banco, pergunte primeiro qual é a idade do dado e se há um carimbo de tempo que possa bloqueá-lo: sem checagem de atualidade, trate como dado sujo e nunca deixe sobrescrever um valor corrigido à mão; (2) antes de confiar numa tabela, agrupe-a em uma linha por chave e compare as contagens: se os números não baterem, suspeite de linhas duplicadas antes da sua conclusão; (3) scripts de reserva e de monitoramento só devem aceitar uma marca explícita de sucesso, nunca \"imprimiu algo, então terminou\"; (4) faça uma lista do que pretende apagar antes de apagar: arquivos de outras pessoas, versões antigas e tudo que possa servir de ponto de restauração ficam.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "Quando outro sistema escreve no seu banco, verifique duas coisas primeiro: qual é a idade do dado e se há um carimbo de tempo que possa bloqueá-lo. Sem checagem de atualidade, trate como dado sujo e nunca deixe sobrescrever um valor corrigido à mão.",
+        "Antes de tratar uma tabela como evidência, agrupe-a em uma linha por chave e compare as contagens. Se os números não baterem, suspeite primeiro de linhas duplicadas, não da sua conclusão.",
+        "Scripts de reserva e de monitoramento só devem aceitar uma marca explícita de sucesso. \"Imprimiu algo, então terminou\" falha exatamente quando mais importa — o que é o mesmo que não ter escrito nada.",
+        "Antes de apagar arquivos, escreva o que pretende apagar. Arquivos de outras pessoas, versões antigas e tudo que possa servir de ponto de restauração ficam; na dúvida, guarde.",
+        "Para saber se um recurso para o usuário realmente funciona, execute-o uma vez do ponto de vista do usuário e confira se o dado chegou ao banco. Um script dizer \"instalado\" não é validação.",
+        "Quando requisições falham sem motivo claro, audite primeiro a sua própria régua: limites, tempos limite, novas tentativas e critérios de sucesso. Trocar de modelo ou serviço só move o mesmo problema para outro lugar."
+      ]
     },
     "ar": {
-      "summary": "【تم الإصلاح】لا توجد اليوم تغييرات ظاهرة للمستخدم؛ يبقى الإصدار 1.6.8، والتصحيح السابق («كانت المهمة تتحول إلى رمادي فور انتهاء تقريرها») لا يزال ساريًا. 【تحسينات/جديد】لا جديد اليوم، لكن عدة دروس في التشخيص ثُبّتت كنقاط فحص قياسية. 【ما تعلمناه】من خبرتنا الداخلية: ①إذا فشل الاتصال خلال ميلي ثانية أو اثنتين فالغالب أن المنفذ لا يستمع أصلًا، وليست الشبكة بطيئة؛ ②المراقبة يجب أن تقيس المسار الذي يسلكه المستخدمون فعلًا لا المسار المريح لنا؛ ③تأخير بشكل مسنّن منتظم بأدنى قيمة ميلي ثانية أو اثنتين يعني غالبًا أن الجهاز نائم لتوفير الطاقة، فلا تعبث بالإعدادات؛ ④قبل الحكم بأن منفذًا مفتوح، اختبر منفذًا غير موجود قطعًا كمرجع للمقارنة.⑤ يجب أن يكتب سكربت الفحص الذاتي نتيجته في ملف ثابت؛ الطباعة على الشاشة فقط تعني أنك لم تفحص شيئًا فعليًا.",
-      "sections": {
-        "skills": [],
-        "bugs": [],
-        "lessons": [
-          "عندما يقال «لا يتصل»، انظر أولًا كم استغرق الفشل: ميلي ثانية أو اثنتان تعني أن المنفذ لا يستمع أصلًا، وليست الشبكة بطيئة؛ الانتظار الحقيقي يستغرق ثواني.",
-          "راقب المسار الذي يسلكه المستخدمون فعلًا: قياس المسار المريح ينتج أكوامًا من الإنذارات الكاذبة بينما حال المستخدم جيدة تمامًا.",
-          "تأخير بشكل مسنّن منتظم بأدنى قيمة ميلي ثانية أو اثنتين غالبًا يعني أن الجهاز نائم لتوفير الطاقة؛ لا تسرع بتغيير الإعدادات.",
-          "قبل الحكم بوصول منفذ، اختبر منفذًا غير موجود قطعًا كمرجع: فإن ظهر حتى ذاك «مفتوحًا» فثمة جهاز في المنتصف يجيب نيابة عنك، وكل الاستنتاجات اللاحقة باطلة.",
-          "يجب أن يكتب سكربت الفحص الذاتي نتيجته دائمًا في ملف ثابت؛ فإن اكتفى بالطباعة على الشاشة لن يبقى شيء بعد التشغيل المجدول، وتظل تنتظر إلى الأبد نتيجة لن تأتي."
-        ]
-      }
+      "summary": "لا إصدار جديد اليوم — النسخة لا تزال 1.6.8. [أُصلح] لا تغييرات ظاهرة للمستخدم؛ إصلاح «المهمة تصبح رمادية فور انتهاء التقرير» ما زال ساريًا. [حُسّن/أُضيف] حُوّلت عدة دروس في استكشاف الأعطال إلى نقاط فحص ثابتة. [ما تعلمناه] من مكتبة خبراتنا: (١) عندما يكتب نظام آخر في قاعدة بياناتك، اسأل أولًا: ما عمر هذه البيانات، وهل هناك ختم زمني يمكنه منعها؟ بدون فحص حداثة اعتبرها بيانات ملوثة ولا تدعها تكتب فوق قيمة صححها إنسان؛ (٢) قبل الاعتماد على جدول، اجمع صفوفه إلى صف واحد لكل مفتاح ثم قارن الأعداد: إن لم تتطابق الأرقام فاشك في الصفوف المكررة قبل أن تشك في استنتاجك؛ (٣) يجب أن تقبل سكربتات الاحتياط والفحص علامة نجاح صريحة فقط، لا «طبعت شيئًا إذن انتهت»؛ (٤) اكتب ما تنوي حذفه قبل الحذف: ملفات الآخرين والنسخ القديمة وكل ما يصلح كنقطة استرجاع تبقى.",
+      "bugs": [],
+      "skills": [],
+      "lessons": [
+        "عندما يكتب نظام آخر في قاعدة بياناتك، تحقق أولًا من أمرين: ما عمر هذه البيانات، وهل هناك ختم زمني يمكنه منعها. بدون فحص حداثة اعتبرها بيانات ملوثة ولا تدعها أبدًا تكتب فوق قيمة صححها إنسان.",
+        "قبل أن تتخذ جدولًا دليلًا، اجمع صفوفه إلى صف واحد لكل مفتاح ثم قارن الأعداد. إن لم تتطابق الأرقام فاشك أولًا في الصفوف المكررة، لا في استنتاجك.",
+        "يجب أن تقبل سكربتات الاحتياط والفحص علامة نجاح صريحة فقط. عبارة «طبعت شيئًا إذن انتهت» تتعطل بالضبط حين تكون في أمسّ الحاجة إليها — وهذا مثل عدم كتابتها إطلاقًا.",
+        "قبل حذف الملفات اكتب قائمة بما تنوي حذفه. ملفات الآخرين والنسخ القديمة وكل ما يصلح كنقطة استرجاع تبقى؛ وعند الشك احتفظ بها.",
+        "لمعرفة ما إذا كانت ميزة موجّهة للمستخدم تعمل فعلًا، شغّلها مرة واحدة من منظور المستخدم وتأكد أن البيانات وصلت إلى قاعدة البيانات. قول السكربت «مُثبَّت» ليس قبولًا.",
+        "حين تفشل الطلبات بلا سبب واضح، دقّق أولًا في مسطرتك أنت: الحدود والمهلات وإعادة المحاولة ومعايير النجاح. تغيير النموذج أو الخدمة ينقل المشكلة نفسها إلى مكان آخر فقط."
+      ]
     }
   }
 }
