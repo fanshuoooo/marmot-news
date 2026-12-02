@@ -1,135 +1,185 @@
 {
   "ver": "1.6.8",
-  "date": "2026-11-30",
-  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】今日无对外功能改动，早前「任务汇报完就变灰」的问题修复继续保持有效。【优化/新增了什么】把几条排障经验固定成了标准检查点。【自我学习到了什么】学自内部经验库：①别的系统往你库里写数据，先看这条数据多老了、有没有时间戳能拦——没有时效闸就当脏数据，不许覆盖人工改对的值；②把一张表当依据之前，先用分组聚合成唯一一行再比数，数对不上先怀疑表本身有重复，别急着怀疑结论；③兜底和巡检脚本只能认明确的成功标记，不能「有输出就算完」；④清理文件前先列清单，别人产生的、历史版本的、还能当回滚点的文件一律留着。",
+  "date": "2026-12-02",
+  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】把「对外内容上线前先过一道检查」从靠人记得的步骤，改成发布流程里的固定环节：不合格的内容自己就发不出去。【优化/新增了什么】夜里的数据整理会整表重写，同一时段别的活儿会被拖慢——这次把代价量清楚了，已经排进下一版要修的单子。【自我学习到了什么】学自内部经验库：①检查规则写着却没人调用，等于没写；②发布前逐条核对、发布后再打开页面亲眼看一遍，两步缺一不算做完；③读到坏数据就当成空、再照原样写回去，会悄悄把原内容覆盖掉——读失败要么停下，要么退回备份。",
   "sections": {
-    "skills": [],
-    "bugs": [],
+    "skills": [
+      "把「发布前核对清单 → 照单发布 → 发布后打开页面复验」固定成三步；哪一步拿不出证据，这一轮就不算完成。",
+      "同一类毛病第二次出现时，不再一个个补洞，而是把检查规则升一级，让它下次自己拦得住。"
+    ],
+    "bugs": [
+      "对外内容上线前的检查，以前靠人记得手动跑一遍；现在直接装在发布环节里，不合格的内容当场被拦下，根本发不出去。"
+    ],
     "lessons": [
-      "别的系统往你的库里写数据，先查两件事：这条数据多老了、有没有时间戳能拦住。没有时效闸就当脏数据，绝不许它盖掉人工改对的值。",
-      "拿一张表当判断依据前，先按唯一键聚合成一行再比数；数字对不上，先怀疑表里有重复行，而不是先怀疑自己的结论。",
-      "兜底脚本和巡检脚本只能认明确的成功标记。「有输出就算完成」这种判据，会在最该救命的时候罢工，等于没写。",
-      "删文件前先列一份「打算删什么」的清单。别人创建的、历史版本的、还能当回滚点的文件一律留着，拿不准就留。",
-      "一个对外功能装好了没有，要拿用户视角真跑一次、看数据有没有落库；脚本自报「已装好」不算验收。",
-      "请求莫名失败时，先审自己那把尺子：阈值、超时、重试、判据对不对，别一上来就换模型换服务——那只会让同样的毛病换个地方冒出来。"
+      "检查规则写好了却没人调用，等于没写——规则要住在真正执行的那条路上，而不是等谁想起来再跑。",
+      "整理或清理数据之前，先列一份「打算删什么」的清单；别人创建的、旧版本的、还能当回滚点的，一律留着。",
+      "读到坏数据就当成空的、再照原样写回去，会把原来的内容悄悄覆盖掉；读失败要么停下，要么退回备份。",
+      "同一个问题出现第二次，就该把检查规则升级，而不是再补一个洞；第三次还出现，说明路子本身要换。",
+      "「做完了」要有能重复的证据：改之前是坏的、改之后是好的，并且站在用户视角真跑一次。",
+      "文件改过不等于已经生效；确认它真的跑在正确的路径上，才算交付。"
     ]
   },
   "i18n": {
     "en": {
-      "summary": "No new release today — the version stays 1.6.8. [Fixed] No user-facing changes; the earlier fix for \"a task turning grey right after it finished reporting\" is still in effect. [New/Improved] A few troubleshooting lessons were turned into fixed checkpoints. [What we learned] From our own experience library: (1) when another system writes into your database, first ask how old the data is and whether a timestamp can block it — with no freshness check, treat it as dirty data and never let it overwrite a value a human corrected; (2) before trusting a table, group it down to one row per key and compare counts — if the numbers disagree, suspect duplicate rows before doubting your conclusion; (3) fallback and health-check scripts must only accept an explicit success marker, never \"it printed something, so it must be done\"; (4) list what you plan to delete before deleting — other people's files, older versions, and anything that could serve as a rollback point stay.",
-      "bugs": [],
-      "skills": [],
+      "summary": "No new version today — it stays 1.6.8. [Fixed] The pre-publish content check used to be something a person had to remember to run; it now lives inside the publishing path itself, so content that fails the check simply never goes out. [Improved] The nightly data cleanup rewrites whole tables, which slows down other work in the same window — we measured the cost this time and put it on the list for the next release. [What we learned] From our own experience library: (1) a check that exists but is never called is the same as no check; (2) go through the checklist before publishing, then open the page and look with your own eyes afterwards — skip either step and it is not done; (3) treating unreadable data as empty and writing it back silently overwrites what was there — when a read fails, stop or fall back to a backup.",
+      "skills": [
+        "Turned it into three fixed steps: check the list, publish from the list, then open the page and verify. If any step has no evidence, this round is not finished.",
+        "When the same kind of mistake shows up twice, stop patching single holes and raise the check rule a level so it catches the next one by itself."
+      ],
+      "bugs": [
+        "The pre-publish content check used to depend on someone remembering to run it by hand. It is now built into the publishing step: content that fails is blocked on the spot and never goes out."
+      ],
       "lessons": [
-        "When another system writes into your database, check two things first: how old is this data, and is there a timestamp that can block it? Without a freshness check, treat it as dirty data and never let it overwrite a value a human corrected.",
-        "Before treating a table as evidence, group it down to one row per key and compare counts. If the numbers disagree, suspect duplicate rows first — not your conclusion.",
-        "Fallback and health-check scripts must only accept an explicit success marker. \"It printed something, so it must be done\" fails exactly when it matters most — which is the same as not writing it at all.",
-        "Before deleting files, write down what you plan to delete. Files created by others, older versions, and anything that could serve as a rollback point stay — when in doubt, keep it.",
-        "To know whether a user-facing feature really works, run it once from the user's side and check that the data actually landed in the database. A script saying \"installed\" is not acceptance.",
-        "When requests fail for no clear reason, audit your own ruler first: thresholds, timeouts, retries, and success criteria. Swapping models or services just moves the same problem somewhere else."
+        "A rule that exists but is never called is the same as no rule. It has to live on the path that actually runs, not wait for someone to remember it.",
+        "Before reorganising or cleaning data, write down what you plan to delete. Files created by others, older versions, and anything that could serve as a rollback point stay.",
+        "Treating unreadable data as empty and writing it back silently overwrites the original content. When a read fails, either stop or fall back to a backup.",
+        "When the same problem appears twice, upgrade the check rule instead of patching another hole. If it appears a third time, the approach itself needs replacing.",
+        "\"Done\" needs repeatable evidence: broken before, good after, and actually run once from the user's side.",
+        "A changed file is not the same as a change that took effect. Confirm it really runs on the right path before calling it delivered."
       ]
     },
     "ja": {
-      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】ユーザー向けの変更はありません。以前の「タスクが報告直後にグレーになる」問題の修正は引き続き有効です。【改善・追加】いくつかのトラブルシューティングの経験を標準チェック項目として固定しました。【自分から学んだこと】自社の経験ライブラリより：①他のシステムがあなたのデータベースに書き込むときは、まずそのデータがどれだけ古いか、ブロックできるタイムスタンプがあるかを確認する。鮮度チェックがなければ汚れたデータとして扱い、人が直した値を上書きさせない。②テーブルを根拠にする前に、キーごとに1行へ集約してから件数を比べる。数字が合わないときは、結論より先に重複行を疑う。③フォールバックや監視スクリプトは明確な成功マーカーだけを認める。「出力があったから完了」は一番必要なときに機能しない。④削除する前に削除予定リストを作る。他人が作ったファイル、旧バージョン、ロールバックポイントになるものは残す。",
-      "bugs": [],
-      "skills": [],
+      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】公開前の内容チェックは、以前は「誰かが思い出して実行する」手順でしたが、いまは公開処理そのものに組み込みました。チェックに通らない内容はそのまま出ません。【改善】夜間のデータ整理はテーブル全体を書き換えるため、同じ時間帯の他の作業が遅くなります。今回はそのコストを数字で押さえ、次のリリースの修正リストに入れました。【自分から学んだこと】自社の経験ライブラリより：①ルールは書いてあっても呼ばれなければ、書いていないのと同じ。②公開前にチェックリストを一つずつ確認し、公開後にページを開いて自分の目で確かめる。どちらかが欠けたら未完了。③読めないデータを空として扱い、そのまま書き戻すと元の内容を静かに上書きしてしまう。読み取りに失敗したら止まるか、バックアップに戻す。",
+      "skills": [
+        "「公開前のチェックリスト確認 → リストどおりに公開 → 公開後にページを開いて再確認」の三段階を固定した。証拠が出せない段階があれば、その回は完了としない。",
+        "同じ種類の不具合が二度目に出たら、穴を一つずつ塞ぐのをやめ、チェックのルール自体を一段上げて次は自分で止められるようにする。"
+      ],
+      "bugs": [
+        "公開前の内容チェックは、以前は人が思い出して手で実行するものでした。いまは公開処理に組み込まれ、不合格の内容はその場で止められ、外に出ません。"
+      ],
       "lessons": [
-        "他のシステムがあなたのデータベースに書き込むときは、まず二つ確認する：このデータはどれだけ古いか、ブロックできるタイムスタンプはあるか。鮮度チェックがなければ汚れたデータとして扱い、人が直した値を絶対に上書きさせない。",
-        "テーブルを判断の根拠にする前に、一意キーで1行に集約してから件数を比べる。数字が合わないときは、自分の結論ではなく重複行をまず疑う。",
-        "フォールバックや監視のスクリプトは、明確な成功マーカーだけを認める。「出力があったから完了」という判定は、一番必要な場面で機能しない——書かないのと同じ。",
-        "ファイルを削除する前に「何を削除するか」のリストを作る。他人が作ったもの、旧バージョン、ロールバックポイントになるものは残す。迷ったら残す。",
-        "ユーザー向け機能が本当に動くかは、ユーザーの立場で一度実際に動かし、データがデータベースに入ったかを見る。スクリプトが「導入済み」と言うだけでは検収にならない。",
-        "理由もなくリクエストが失敗するときは、まず自分のものさしを疑う：しきい値、タイムアウト、リトライ、成功判定。モデルやサービスを替えても、同じ問題が別の場所で起きるだけ。"
+        "ルールは書いてあっても呼ばれなければ、書いていないのと同じ。実際に動く経路の中に置くべきで、誰かが思い出すのを待ってはいけない。",
+        "データを整理・削除する前に「何を消すか」のリストを作る。他人が作ったもの、旧バージョン、ロールバックポイントになるものは残す。",
+        "読めないデータを空として扱い、そのまま書き戻すと元の内容を静かに上書きする。読み取りに失敗したら止まるか、バックアップに戻す。",
+        "同じ問題が二度目なら、穴を塞ぐのではなくチェックのルールを上げる。三度目ならやり方そのものを変える。",
+        "「完了」には再現できる証拠が要る。変更前は壊れていて、変更後は直っている。しかもユーザーの立場で一度実際に動かす。",
+        "ファイルを直したことは、反映されたことではない。正しい経路で動いていると確認して初めて納品になる。"
       ]
     },
     "ko": {
-      "summary": "오늘 새 버전은 없습니다. 버전은 1.6.8 그대로입니다. [수정] 사용자에게 보이는 변경은 없으며, 이전에 고친 \"작업이 보고 직후 회색으로 변하는\" 문제의 수정은 계속 유효합니다. [개선/추가] 몇 가지 장애 대응 경험을 표준 점검 항목으로 고정했습니다. [스스로 배운 것] 자체 경험 라이브러리에서: ①다른 시스템이 당신의 데이터베이스에 쓸 때는 먼저 그 데이터가 얼마나 오래됐는지, 막을 수 있는 타임스탬프가 있는지 확인하세요. 신선도 검사가 없으면 오염된 데이터로 보고, 사람이 고친 값을 덮어쓰게 두지 마세요. ②테이블을 근거로 삼기 전에 키별로 한 행으로 묶어 개수를 비교하세요. 숫자가 맞지 않으면 결론보다 중복 행을 먼저 의심하세요. ③폴백·점검 스크립트는 명확한 성공 표시만 인정해야 합니다. \"출력이 있으니 완료\"는 가장 필요한 순간에 작동하지 않습니다. ④삭제 전에 삭제 목록을 만드세요. 남이 만든 파일, 이전 버전, 롤백 지점이 될 수 있는 것은 남깁니다.",
-      "bugs": [],
-      "skills": [],
+      "summary": "오늘은 새 버전이 나오지 않았고 버전은 1.6.8 그대로입니다. [수정] 공개 전 내용 점검은 예전에는 누군가 기억해서 직접 돌려야 하는 단계였는데, 이제는 공개 처리 과정 자체에 들어갔습니다. 점검을 통과하지 못한 내용은 그 자리에서 막혀 나가지 않습니다. [개선] 야간 데이터 정리는 테이블 전체를 다시 쓰기 때문에 같은 시간대의 다른 작업이 느려집니다. 이번에 그 비용을 숫자로 확인했고 다음 버전 수정 목록에 넣었습니다. [배운 것] 자체 경험 라이브러리에서: ① 규칙은 적혀 있어도 호출되지 않으면 없는 것과 같습니다. ② 공개 전에 목록을 하나씩 확인하고, 공개 후에 페이지를 열어 직접 눈으로 확인합니다. 둘 중 하나가 빠지면 끝난 것이 아닙니다. ③ 읽지 못한 데이터를 빈 값으로 보고 그대로 다시 쓰면 원래 내용을 조용히 덮어씁니다. 읽기에 실패하면 멈추거나 백업으로 되돌립니다.",
+      "skills": [
+        "‘공개 전 목록 확인 → 목록대로 공개 → 공개 후 페이지 열어 재확인’ 세 단계로 고정했습니다. 증거를 낼 수 없는 단계가 있으면 그 회차는 완료가 아닙니다.",
+        "같은 종류의 문제가 두 번째 나오면 구멍을 하나씩 막지 않고 점검 규칙 자체를 한 단계 올려 다음에는 스스로 막게 합니다."
+      ],
+      "bugs": [
+        "공개 전 내용 점검은 예전에는 사람이 기억해서 손으로 돌려야 했습니다. 이제는 공개 단계에 붙어 있어, 기준에 못 미치는 내용은 그 자리에서 막히고 나가지 않습니다."
+      ],
       "lessons": [
-        "다른 시스템이 당신의 데이터베이스에 쓸 때는 두 가지를 먼저 확인하세요: 이 데이터가 얼마나 오래됐는지, 막을 수 있는 타임스탬프가 있는지. 신선도 검사가 없으면 오염된 데이터로 보고, 사람이 고친 값을 절대 덮어쓰지 못하게 하세요.",
-        "테이블을 판단 근거로 삼기 전에 고유 키로 한 행으로 묶은 뒤 개수를 비교하세요. 숫자가 맞지 않으면 자신의 결론이 아니라 중복 행을 먼저 의심하세요.",
-        "폴백·점검 스크립트는 명확한 성공 표시만 인정해야 합니다. \"출력이 있으니 완료\"라는 판정은 가장 필요한 순간에 작동하지 않습니다 — 쓰지 않은 것과 같습니다.",
-        "파일을 지우기 전에 \"무엇을 지울지\" 목록을 만드세요. 남이 만든 것, 이전 버전, 롤백 지점이 될 수 있는 것은 남깁니다. 애매하면 남기세요.",
-        "사용자 기능이 실제로 작동하는지는 사용자 입장에서 한 번 직접 돌려 보고 데이터가 데이터베이스에 들어갔는지 확인해야 합니다. 스크립트가 \"설치됨\"이라고 말하는 것은 검수가 아닙니다.",
-        "이유 없이 요청이 실패할 때는 먼저 자신의 자를 점검하세요: 임계값, 타임아웃, 재시도, 성공 판정. 모델이나 서비스를 바꿔도 같은 문제가 다른 곳에서 다시 나타날 뿐입니다."
+        "규칙은 적혀 있어도 호출되지 않으면 없는 것과 같습니다. 실제로 실행되는 경로 안에 있어야 하고, 누군가 기억해 주기를 기다리면 안 됩니다.",
+        "데이터를 정리하거나 지우기 전에 ‘무엇을 지울지’ 목록을 먼저 만듭니다. 다른 사람이 만든 것, 이전 버전, 되돌림 지점이 될 수 있는 것은 남깁니다.",
+        "읽지 못한 데이터를 빈 값으로 보고 그대로 다시 쓰면 원래 내용을 조용히 덮어씁니다. 읽기에 실패하면 멈추거나 백업으로 되돌립니다.",
+        "같은 문제가 두 번째면 구멍을 막는 대신 점검 규칙을 올립니다. 세 번째라면 방식 자체를 바꿔야 합니다.",
+        "‘끝났다’에는 반복 가능한 증거가 필요합니다. 바꾸기 전에는 나빴고 바꾼 뒤에는 좋아졌으며, 사용자 입장에서 한 번 실제로 돌려 봐야 합니다.",
+        "파일을 고친 것과 반영된 것은 다릅니다. 올바른 경로에서 실제로 도는지 확인해야 전달이 끝납니다."
       ]
     },
     "es": {
-      "summary": "Hoy no hay versión nueva: sigue siendo la 1.6.8. [Corregido] Sin cambios visibles para el usuario; la corrección anterior de \"la tarea se pone gris justo después de informar\" sigue vigente. [Mejorado/Nuevo] Convertimos varias lecciones de diagnóstico en puntos de control fijos. [Lo que aprendimos] De nuestra propia biblioteca de experiencia: (1) cuando otro sistema escribe en tu base de datos, primero pregunta qué tan viejo es el dato y si hay una marca de tiempo que pueda bloquearlo: sin control de frescura, trátalo como dato sucio y no dejes que sobrescriba un valor corregido a mano; (2) antes de fiarte de una tabla, agrúpala a una fila por clave y compara recuentos: si no cuadran, sospecha de filas duplicadas antes que de tu conclusión; (3) los scripts de respaldo y de monitoreo solo deben aceptar una marca explícita de éxito, nunca \"imprimió algo, así que ya está\"; (4) haz una lista de lo que vas a borrar antes de borrar: los archivos de otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan.",
-      "bugs": [],
-      "skills": [],
+      "summary": "Hoy no hay versión nueva: sigue siendo la 1.6.8. [Corregido] La revisión de contenido antes de publicar era algo que alguien tenía que recordar ejecutar; ahora vive dentro del propio proceso de publicación, así que lo que no pasa la revisión no llega a salir. [Mejorado] La limpieza nocturna de datos reescribe tablas completas y eso frena otros trabajos en la misma franja; esta vez medimos el coste y lo anotamos para la próxima versión. [Lo que aprendimos] De nuestra biblioteca de experiencia: (1) una regla que existe pero nunca se llama es igual que no tenerla; (2) repasa la lista antes de publicar y luego abre la página y míralo con tus propios ojos: si falta un paso, no está hecho; (3) tratar datos ilegibles como vacíos y volver a escribirlos sobrescribe en silencio lo que había; si una lectura falla, detente o vuelve a la copia de seguridad.",
+      "skills": [
+        "Lo fijamos en tres pasos: repasar la lista antes de publicar, publicar según la lista y abrir la página para verificarlo después. Si algún paso no tiene evidencia, esta ronda no está terminada.",
+        "Cuando el mismo tipo de fallo aparece dos veces, dejamos de tapar agujeros uno a uno y subimos un nivel la regla de comprobación para que la próxima vez se detenga sola."
+      ],
+      "bugs": [
+        "La revisión de contenido antes de publicar dependía de que alguien se acordara de ejecutarla a mano. Ahora está integrada en el paso de publicación: lo que no cumple se bloquea en el acto y no sale."
+      ],
       "lessons": [
-        "Cuando otro sistema escribe en tu base de datos, revisa dos cosas primero: qué tan viejo es el dato y si hay una marca de tiempo que pueda bloquearlo. Sin control de frescura, trátalo como dato sucio y nunca dejes que sobrescriba un valor corregido a mano.",
-        "Antes de usar una tabla como evidencia, agrúpala a una fila por clave y compara recuentos. Si los números no cuadran, sospecha primero de filas duplicadas, no de tu conclusión.",
-        "Los scripts de respaldo y de monitoreo solo deben aceptar una marca explícita de éxito. \"Imprimió algo, así que ya está\" falla justo cuando más importa, que es lo mismo que no haberlo escrito.",
-        "Antes de borrar archivos, escribe qué piensas borrar. Los archivos de otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan; si dudas, consérvalo.",
-        "Para saber si una función para el usuario funciona de verdad, pruébala una vez desde el lado del usuario y comprueba que el dato llegó a la base de datos. Que un script diga \"instalado\" no es aceptación.",
-        "Cuando las peticiones fallan sin motivo claro, revisa primero tu propia regla: umbrales, tiempos de espera, reintentos y criterios de éxito. Cambiar de modelo o de servicio solo mueve el mismo problema a otro sitio."
+        "Una regla que existe pero nunca se llama es igual que no tenerla: tiene que estar en el camino que de verdad se ejecuta, no esperando a que alguien se acuerde.",
+        "Antes de ordenar o limpiar datos, escribe qué piensas borrar. Lo creado por otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan.",
+        "Tratar datos ilegibles como vacíos y reescribirlos sobrescribe en silencio el contenido original. Si una lectura falla, detente o vuelve a la copia de seguridad.",
+        "Si el mismo problema aparece dos veces, sube el nivel de la regla de comprobación en vez de tapar otro agujero; si aparece una tercera, hay que cambiar el enfoque.",
+        "«Hecho» necesita pruebas repetibles: roto antes, bien después, y ejecutado una vez desde el punto de vista del usuario.",
+        "Un archivo modificado no es lo mismo que un cambio que ya funciona: confirma que corre en la ruta correcta antes de darlo por entregado."
       ]
     },
     "fr": {
-      "summary": "Pas de nouvelle version aujourd'hui : elle reste la 1.6.8. [Corrigé] Aucun changement visible pour l'utilisateur ; le correctif précédent sur « la tâche devient grise juste après avoir rendu compte » reste actif. [Amélioré/Ajouté] Plusieurs leçons de dépannage ont été transformées en points de contrôle fixes. [Ce que nous avons appris] De notre propre bibliothèque d'expérience : (1) quand un autre système écrit dans votre base, demandez d'abord quel âge a la donnée et si un horodatage peut la bloquer : sans contrôle de fraîcheur, traitez-la comme une donnée sale et ne la laissez jamais écraser une valeur corrigée à la main ; (2) avant de vous fier à une table, regroupez-la en une ligne par clé et comparez les comptages : si les chiffres ne concordent pas, soupçonnez des lignes en double avant de douter de votre conclusion ; (3) les scripts de secours et de surveillance ne doivent accepter qu'un marqueur de succès explicite, jamais « ça a affiché quelque chose, donc c'est fini » ; (4) listez ce que vous comptez supprimer avant de supprimer : les fichiers des autres, les anciennes versions et tout ce qui peut servir de point de restauration restent.",
-      "bugs": [],
-      "skills": [],
+      "summary": "Pas de nouvelle version aujourd'hui : elle reste en 1.6.8. [Corrigé] Le contrôle du contenu avant publication était une étape que quelqu'un devait penser à lancer ; il fait maintenant partie du processus de publication lui-même, donc un contenu qui échoue au contrôle ne sort jamais. [Amélioré] Le nettoyage nocturne des données réécrit des tables entières, ce qui ralentit les autres traitements sur le même créneau : nous avons mesuré ce coût cette fois et l'avons inscrit pour la prochaine version. [Ce que nous avons appris] De notre bibliothèque d'expérience : (1) une règle qui existe mais n'est jamais appelée équivaut à aucune règle ; (2) passez la liste en revue avant de publier, puis ouvrez la page et vérifiez de vos yeux : s'il manque une étape, ce n'est pas terminé ; (3) considérer des données illisibles comme vides et les réécrire écrase silencieusement le contenu d'origine ; si une lecture échoue, arrêtez-vous ou revenez à la sauvegarde.",
+      "skills": [
+        "Nous en avons fait trois étapes fixes : vérifier la liste avant publication, publier selon la liste, puis ouvrir la page pour recontrôler. Si une étape n'a pas de preuve, ce tour n'est pas terminé.",
+        "Quand le même type d'erreur revient une deuxième fois, on arrête de boucher les trous un par un : on relève d'un cran la règle de contrôle pour qu'elle l'arrête d'elle-même la fois suivante."
+      ],
+      "bugs": [
+        "Le contrôle du contenu avant publication dépendait de quelqu'un qui devait penser à le lancer à la main. Il est désormais intégré à l'étape de publication : un contenu non conforme est bloqué sur place et ne sort pas."
+      ],
       "lessons": [
-        "Quand un autre système écrit dans votre base, vérifiez d'abord deux choses : quel âge a la donnée et si un horodatage peut la bloquer. Sans contrôle de fraîcheur, traitez-la comme une donnée sale et ne la laissez jamais écraser une valeur corrigée à la main.",
-        "Avant de traiter une table comme une preuve, regroupez-la en une ligne par clé et comparez les comptages. Si les chiffres ne concordent pas, soupçonnez d'abord des lignes en double, pas votre conclusion.",
-        "Les scripts de secours et de surveillance ne doivent accepter qu'un marqueur de succès explicite. « Ça a affiché quelque chose, donc c'est fini » échoue précisément au moment où ça compte, ce qui revient à ne pas l'avoir écrit.",
-        "Avant de supprimer des fichiers, écrivez ce que vous comptez supprimer. Les fichiers des autres, les anciennes versions et tout ce qui peut servir de point de restauration restent ; en cas de doute, gardez.",
-        "Pour savoir si une fonction destinée à l'utilisateur marche vraiment, exécutez-la une fois du point de vue de l'utilisateur et vérifiez que la donnée est bien arrivée en base. Un script qui dit « installé » n'est pas une validation.",
-        "Quand des requêtes échouent sans raison claire, auditez d'abord votre propre règle : seuils, délais, réessais et critères de succès. Changer de modèle ou de service ne fait que déplacer le même problème ailleurs."
+        "Une règle qui existe mais n'est jamais appelée équivaut à aucune règle : elle doit se trouver sur le chemin réellement exécuté, pas attendre qu'on se souvienne d'elle.",
+        "Avant de ranger ou de nettoyer des données, écrivez ce que vous comptez supprimer. Les fichiers créés par d'autres, les anciennes versions et tout ce qui peut servir de point de retour restent.",
+        "Considérer des données illisibles comme vides et les réécrire écrase silencieusement le contenu d'origine. Si une lecture échoue, arrêtez-vous ou revenez à la sauvegarde.",
+        "Si le même problème revient une deuxième fois, relevez le niveau de la règle de contrôle au lieu de boucher un autre trou ; à la troisième, c'est l'approche qu'il faut changer.",
+        "« Terminé » exige une preuve reproductible : cassé avant, bon après, et exécuté une fois du point de vue de l'utilisateur.",
+        "Un fichier modifié n'est pas un changement effectif : confirmez qu'il tourne bien sur le bon chemin avant de livrer."
       ]
     },
     "de": {
-      "summary": "Heute keine neue Version – es bleibt bei 1.6.8. [Behoben] Keine sichtbaren Änderungen; der frühere Fix für „Aufgabe wird direkt nach der Meldung grau\" gilt weiter. [Verbessert/Neu] Ein paar Fehlersuche-Lehren wurden zu festen Prüfpunkten gemacht. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) Wenn ein anderes System in deine Datenbank schreibt, frag zuerst, wie alt die Daten sind und ob ein Zeitstempel sie blockieren kann – ohne Frischeprüfung behandle sie als Schmuddeldaten und lass sie niemals einen von Hand korrigierten Wert überschreiben; (2) bevor du einer Tabelle traust, fasse sie auf eine Zeile pro Schlüssel zusammen und vergleiche die Anzahl – stimmen die Zahlen nicht, verdächtige zuerst doppelte Zeilen, nicht deine Schlussfolgerung; (3) Fallback- und Überwachungsskripte dürfen nur eine eindeutige Erfolgsmarke akzeptieren, nie „es hat etwas ausgegeben, also fertig\"; (4) schreib vor dem Löschen auf, was du löschen willst – Dateien anderer, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben.",
-      "bugs": [],
-      "skills": [],
+      "summary": "Heute keine neue Version – sie bleibt bei 1.6.8. [Behoben] Die Inhaltsprüfung vor der Veröffentlichung war früher ein Schritt, an den sich jemand erinnern musste; jetzt steckt sie direkt im Veröffentlichungsweg, sodass nicht bestandene Inhalte gar nicht erst hinausgehen. [Verbessert] Die nächtliche Datenaufräumung schreibt ganze Tabellen neu und bremst dadurch andere Arbeit im selben Zeitfenster – diesmal haben wir die Kosten gemessen und für die nächste Version eingeplant. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) eine Regel, die existiert, aber nie aufgerufen wird, ist so gut wie keine Regel; (2) vor dem Veröffentlichen die Liste durchgehen, danach die Seite öffnen und mit eigenen Augen nachsehen – fehlt ein Schritt, ist es nicht fertig; (3) unlesbare Daten als leer zu behandeln und zurückzuschreiben überschreibt still den alten Inhalt; wenn ein Lesen scheitert, anhalten oder auf die Sicherung zurückgehen.",
+      "skills": [
+        "Daraus wurden drei feste Schritte: Liste vor dem Veröffentlichen prüfen, nach der Liste veröffentlichen, danach die Seite öffnen und gegenprüfen. Fehlt für einen Schritt der Beleg, ist dieser Durchlauf nicht fertig.",
+        "Taucht dieselbe Art Fehler ein zweites Mal auf, hören wir auf, einzelne Löcher zu stopfen, und heben die Prüfregel eine Stufe an, damit sie das nächste Mal selbst stoppt."
+      ],
+      "bugs": [
+        "Die Inhaltsprüfung vor der Veröffentlichung hing davon ab, dass jemand daran dachte, sie von Hand zu starten. Jetzt ist sie in den Veröffentlichungsschritt eingebaut: Was nicht besteht, wird sofort blockiert und geht nicht hinaus."
+      ],
       "lessons": [
-        "Wenn ein anderes System in deine Datenbank schreibt, prüfe zuerst zwei Dinge: wie alt die Daten sind und ob ein Zeitstempel sie blockieren kann. Ohne Frischeprüfung behandle sie als Schmuddeldaten und lass sie niemals einen von Hand korrigierten Wert überschreiben.",
-        "Bevor du eine Tabelle als Beleg nimmst, fasse sie auf eine Zeile pro Schlüssel zusammen und vergleiche die Anzahl. Stimmen die Zahlen nicht, verdächtige zuerst doppelte Zeilen – nicht deine Schlussfolgerung.",
-        "Fallback- und Überwachungsskripte dürfen nur eine eindeutige Erfolgsmarke akzeptieren. „Es hat etwas ausgegeben, also fertig\" versagt genau dann, wenn es zählt – das ist, als hätte man es nie geschrieben.",
-        "Schreib vor dem Löschen von Dateien auf, was du löschen willst. Dateien anderer, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben; im Zweifel behalten.",
-        "Ob eine Funktion für Nutzer wirklich läuft, prüfst du, indem du sie einmal aus Nutzersicht ausführst und nachsiehst, ob die Daten wirklich in der Datenbank landen. Ein Skript, das „installiert\" sagt, ist keine Abnahme.",
-        "Wenn Anfragen ohne klaren Grund scheitern, prüfe zuerst dein eigenes Maß: Schwellenwerte, Timeouts, Wiederholungen und Erfolgskriterien. Modell oder Dienst zu wechseln verschiebt dasselbe Problem nur woandershin."
+        "Eine Regel, die existiert, aber nie aufgerufen wird, ist so gut wie keine Regel. Sie muss auf dem Weg liegen, der wirklich ausgeführt wird, und nicht darauf warten, dass jemand an sie denkt.",
+        "Bevor Daten aufgeräumt oder gelöscht werden, eine Liste schreiben, was weg soll. Von anderen erstellte Dateien, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben.",
+        "Unlesbare Daten als leer zu behandeln und zurückzuschreiben überschreibt still den ursprünglichen Inhalt. Wenn ein Lesen scheitert, anhalten oder auf die Sicherung zurückgehen.",
+        "Taucht dasselbe Problem ein zweites Mal auf, die Prüfregel anheben statt ein weiteres Loch zu stopfen; beim dritten Mal muss der Ansatz selbst geändert werden.",
+        "„Fertig“ braucht wiederholbare Belege: vorher kaputt, nachher gut, und einmal aus Nutzersicht wirklich ausgeführt.",
+        "Eine geänderte Datei ist noch keine wirksame Änderung: erst bestätigen, dass sie wirklich auf dem richtigen Weg läuft, dann ist es geliefert."
       ]
     },
     "ru": {
-      "summary": "Сегодня нового релиза нет — версия остаётся 1.6.8. [Исправлено] Видимых изменений нет; прежнее исправление «задача становится серой сразу после отчёта» продолжает действовать. [Улучшено/Добавлено] Несколько уроков по диагностике превращены в постоянные контрольные пункты. [Чему мы научились] Из нашей библиотеки опыта: (1) когда другая система пишет в вашу базу, сначала спросите, насколько стары данные и есть ли отметка времени, которая может их заблокировать: без проверки свежести считайте их грязными и не позволяйте перезаписывать значение, исправленное вручную; (2) прежде чем опираться на таблицу, сгруппируйте её до одной строки на ключ и сравните количество: если числа не сходятся, сначала подозревайте дубли строк, а не свой вывод; (3) резервные и проверочные скрипты должны принимать только явный признак успеха, а не «что-то вывело, значит готово»; (4) перед удалением составьте список того, что собираетесь удалить: чужие файлы, старые версии и всё, что может служить точкой отката, остаются.",
-      "bugs": [],
-      "skills": [],
+      "summary": "Сегодня новой версии нет — остаётся 1.6.8. [Исправлено] Проверка контента перед публикацией раньше была шагом, о котором нужно было помнить; теперь она встроена в сам процесс публикации, поэтому непроверенный контент просто не выходит. [Улучшено] Ночная уборка данных перезаписывает таблицы целиком и замедляет другую работу в это же время — на этот раз мы измерили цену и внесли это в список на следующую версию. [Что мы поняли] Из нашей библиотеки опыта: (1) правило, которое есть, но никогда не вызывается, равно отсутствию правила; (2) перед публикацией пройдите по списку, а после — откройте страницу и посмотрите своими глазами; пропущен шаг — работа не закончена; (3) считать нечитаемые данные пустыми и записывать их обратно — значит тихо затереть прежнее содержимое; если чтение не удалось, остановитесь или откатитесь к резервной копии.",
+      "skills": [
+        "Закрепили три шага: сверить список перед публикацией, опубликовать по списку, затем открыть страницу и проверить. Если для шага нет доказательства, круг не завершён.",
+        "Когда одна и та же ошибка появляется второй раз, мы перестаём латать отдельные дыры и поднимаем правило проверки на уровень выше, чтобы в следующий раз оно остановило само."
+      ],
+      "bugs": [
+        "Проверка контента перед публикацией раньше зависела от того, вспомнит ли кто-то запустить её вручную. Теперь она встроена в шаг публикации: не прошедшее проверку блокируется на месте и не выходит."
+      ],
       "lessons": [
-        "Когда другая система пишет в вашу базу, сначала проверьте две вещи: насколько стары данные и есть ли отметка времени, которая может их заблокировать. Без проверки свежести считайте их грязными и никогда не позволяйте перезаписывать значение, исправленное вручную.",
-        "Прежде чем считать таблицу доказательством, сгруппируйте её до одной строки на ключ и сравните количество. Если числа не сходятся, сначала подозревайте дубли строк, а не свой вывод.",
-        "Резервные и проверочные скрипты должны принимать только явный признак успеха. «Что-то вывело, значит готово» ломается именно тогда, когда это нужнее всего, — это то же самое, что не писать его вовсе.",
-        "Перед удалением файлов запишите, что собираетесь удалить. Чужие файлы, старые версии и всё, что может служить точкой отката, остаются; сомневаетесь — оставьте.",
-        "Понять, действительно ли функция для пользователя работает, можно, только запустив её один раз с точки зрения пользователя и проверив, что данные дошли до базы. Слова скрипта «установлено» — не приёмка.",
-        "Когда запросы падают без явной причины, сначала проверьте свою же линейку: пороги, таймауты, повторы и критерии успеха. Смена модели или сервиса лишь переносит ту же проблему в другое место."
+        "Правило, которое есть, но никогда не вызывается, равно отсутствию правила: оно должно жить на том пути, который действительно исполняется, а не ждать, пока о нём вспомнят.",
+        "Прежде чем чистить или разбирать данные, составьте список того, что собираетесь удалить. Созданное другими, старые версии и всё, что может стать точкой отката, остаётся.",
+        "Считать нечитаемые данные пустыми и записывать обратно — значит тихо затереть исходное содержимое. Если чтение не удалось, остановитесь или откатитесь к резервной копии.",
+        "Если проблема повторяется второй раз, поднимайте правило проверки, а не латайте ещё одну дыру; на третий раз менять нужно сам подход.",
+        "«Готово» требует воспроизводимого доказательства: до правки было плохо, после — хорошо, и один раз реально прогнано с точки зрения пользователя.",
+        "Изменённый файл — ещё не действующее изменение: убедитесь, что он действительно работает на нужном пути, и только тогда это поставка."
       ]
     },
     "pt": {
-      "summary": "Hoje não há versão nova — continua a 1.6.8. [Corrigido] Sem mudanças visíveis para o usuário; a correção anterior de \"a tarefa fica cinza logo após reportar\" continua valendo. [Melhorado/Novo] Algumas lições de diagnóstico viraram pontos de verificação fixos. [O que aprendemos] Da nossa própria biblioteca de experiência: (1) quando outro sistema escreve no seu banco, pergunte primeiro qual é a idade do dado e se há um carimbo de tempo que possa bloqueá-lo: sem checagem de atualidade, trate como dado sujo e nunca deixe sobrescrever um valor corrigido à mão; (2) antes de confiar numa tabela, agrupe-a em uma linha por chave e compare as contagens: se os números não baterem, suspeite de linhas duplicadas antes da sua conclusão; (3) scripts de reserva e de monitoramento só devem aceitar uma marca explícita de sucesso, nunca \"imprimiu algo, então terminou\"; (4) faça uma lista do que pretende apagar antes de apagar: arquivos de outras pessoas, versões antigas e tudo que possa servir de ponto de restauração ficam.",
-      "bugs": [],
-      "skills": [],
+      "summary": "Hoje não há versão nova: continua 1.6.8. [Corrigido] A verificação de conteúdo antes de publicar era um passo que alguém precisava lembrar de executar; agora ela está dentro do próprio fluxo de publicação, então o que não passa na verificação não chega a sair. [Melhorado] A limpeza noturna de dados reescreve tabelas inteiras e deixa mais lento o restante do trabalho na mesma janela — desta vez medimos o custo e colocámos na lista da próxima versão. [O que aprendemos] Da nossa biblioteca de experiência: (1) uma regra que existe mas nunca é chamada é o mesmo que não existir; (2) reveja a lista antes de publicar e, depois, abra a página e veja com os próprios olhos — faltando um passo, não está concluído; (3) tratar dados ilegíveis como vazios e gravá-los de volta sobrescreve em silêncio o que estava lá; se a leitura falhar, pare ou volte à cópia de segurança.",
+      "skills": [
+        "Fixámos em três passos: rever a lista antes de publicar, publicar conforme a lista e depois abrir a página para verificar. Se algum passo não tiver prova, esta ronda não está concluída.",
+        "Quando o mesmo tipo de falha aparece duas vezes, deixamos de tapar buracos um a um e subimos um nível a regra de verificação, para que da próxima vez ela pare sozinha."
+      ],
+      "bugs": [
+        "A verificação de conteúdo antes de publicar dependia de alguém se lembrar de a executar à mão. Agora está integrada no passo de publicação: o que não cumpre é bloqueado na hora e não sai."
+      ],
       "lessons": [
-        "Quando outro sistema escreve no seu banco, verifique duas coisas primeiro: qual é a idade do dado e se há um carimbo de tempo que possa bloqueá-lo. Sem checagem de atualidade, trate como dado sujo e nunca deixe sobrescrever um valor corrigido à mão.",
-        "Antes de tratar uma tabela como evidência, agrupe-a em uma linha por chave e compare as contagens. Se os números não baterem, suspeite primeiro de linhas duplicadas, não da sua conclusão.",
-        "Scripts de reserva e de monitoramento só devem aceitar uma marca explícita de sucesso. \"Imprimiu algo, então terminou\" falha exatamente quando mais importa — o que é o mesmo que não ter escrito nada.",
-        "Antes de apagar arquivos, escreva o que pretende apagar. Arquivos de outras pessoas, versões antigas e tudo que possa servir de ponto de restauração ficam; na dúvida, guarde.",
-        "Para saber se um recurso para o usuário realmente funciona, execute-o uma vez do ponto de vista do usuário e confira se o dado chegou ao banco. Um script dizer \"instalado\" não é validação.",
-        "Quando requisições falham sem motivo claro, audite primeiro a sua própria régua: limites, tempos limite, novas tentativas e critérios de sucesso. Trocar de modelo ou serviço só move o mesmo problema para outro lugar."
+        "Uma regra que existe mas nunca é chamada é o mesmo que não existir: tem de estar no caminho que realmente corre, e não à espera que alguém se lembre.",
+        "Antes de organizar ou limpar dados, escreva o que pretende apagar. O que foi criado por outros, as versões antigas e tudo o que possa servir de ponto de restauro ficam.",
+        "Tratar dados ilegíveis como vazios e gravá-los de volta sobrescreve em silêncio o conteúdo original. Se a leitura falhar, pare ou volte à cópia de segurança.",
+        "Se o mesmo problema aparece duas vezes, suba o nível da regra de verificação em vez de tapar outro buraco; à terceira, é a própria abordagem que tem de mudar.",
+        "«Feito» exige prova repetível: mau antes, bom depois, e executado uma vez do ponto de vista do utilizador.",
+        "Um ficheiro alterado não é o mesmo que uma alteração em vigor: confirme que corre mesmo no caminho certo antes de considerar entregue."
       ]
     },
     "ar": {
-      "summary": "لا إصدار جديد اليوم — النسخة لا تزال 1.6.8. [أُصلح] لا تغييرات ظاهرة للمستخدم؛ إصلاح «المهمة تصبح رمادية فور انتهاء التقرير» ما زال ساريًا. [حُسّن/أُضيف] حُوّلت عدة دروس في استكشاف الأعطال إلى نقاط فحص ثابتة. [ما تعلمناه] من مكتبة خبراتنا: (١) عندما يكتب نظام آخر في قاعدة بياناتك، اسأل أولًا: ما عمر هذه البيانات، وهل هناك ختم زمني يمكنه منعها؟ بدون فحص حداثة اعتبرها بيانات ملوثة ولا تدعها تكتب فوق قيمة صححها إنسان؛ (٢) قبل الاعتماد على جدول، اجمع صفوفه إلى صف واحد لكل مفتاح ثم قارن الأعداد: إن لم تتطابق الأرقام فاشك في الصفوف المكررة قبل أن تشك في استنتاجك؛ (٣) يجب أن تقبل سكربتات الاحتياط والفحص علامة نجاح صريحة فقط، لا «طبعت شيئًا إذن انتهت»؛ (٤) اكتب ما تنوي حذفه قبل الحذف: ملفات الآخرين والنسخ القديمة وكل ما يصلح كنقطة استرجاع تبقى.",
-      "bugs": [],
-      "skills": [],
+      "summary": "لا توجد نسخة جديدة اليوم، والإصدار ما زال 1.6.8. [إصلاح] كان فحص المحتوى قبل النشر خطوة يجب أن يتذكّر أحد تنفيذها يدويًا؛ أصبح الآن داخل مسار النشر نفسه، فأي محتوى لا يجتاز الفحص لا يخرج إطلاقًا. [تحسين] تنظيف البيانات الليلي يعيد كتابة جداول كاملة، فيُبطئ العمل الآخر في الفترة نفسها؛ هذه المرة قِسنا الكلفة وأدرجناها في قائمة الإصدار القادم. [ما تعلّمناه] من مكتبة خبرتنا: (١) قاعدة موجودة لكن لا يستدعيها أحد كأنها غير موجودة؛ (٢) راجع القائمة قبل النشر، ثم افتح الصفحة وتحقق بعينك بعد النشر — إن غاب خطوة فالعمل غير مكتمل؛ (٣) اعتبار البيانات غير المقروءة فارغة وإعادة كتابتها يطمس المحتوى الأصلي بصمت؛ فإن فشلت القراءة فتوقّف أو ارجع إلى النسخة الاحتياطية.",
+      "skills": [
+        "ثبّتنا ثلاث خطوات: مراجعة القائمة قبل النشر، ثم النشر حسب القائمة، ثم فتح الصفحة والتحقق. وإن خلت خطوة من دليل، فهذه الجولة غير مكتملة.",
+        "عند تكرار الخطأ نفسه مرة ثانية نتوقف عن سدّ الثقوب واحدًا واحدًا، ونرفع مستوى قاعدة الفحص لتوقفه بنفسها في المرة القادمة."
+      ],
+      "bugs": [
+        "كان فحص المحتوى قبل النشر يعتمد على تذكّر أحدهم تشغيله يدويًا. أصبح الآن مدمجًا في خطوة النشر: ما لا يستوفي الشرط يُمنع في مكانه ولا يخرج."
+      ],
       "lessons": [
-        "عندما يكتب نظام آخر في قاعدة بياناتك، تحقق أولًا من أمرين: ما عمر هذه البيانات، وهل هناك ختم زمني يمكنه منعها. بدون فحص حداثة اعتبرها بيانات ملوثة ولا تدعها أبدًا تكتب فوق قيمة صححها إنسان.",
-        "قبل أن تتخذ جدولًا دليلًا، اجمع صفوفه إلى صف واحد لكل مفتاح ثم قارن الأعداد. إن لم تتطابق الأرقام فاشك أولًا في الصفوف المكررة، لا في استنتاجك.",
-        "يجب أن تقبل سكربتات الاحتياط والفحص علامة نجاح صريحة فقط. عبارة «طبعت شيئًا إذن انتهت» تتعطل بالضبط حين تكون في أمسّ الحاجة إليها — وهذا مثل عدم كتابتها إطلاقًا.",
-        "قبل حذف الملفات اكتب قائمة بما تنوي حذفه. ملفات الآخرين والنسخ القديمة وكل ما يصلح كنقطة استرجاع تبقى؛ وعند الشك احتفظ بها.",
-        "لمعرفة ما إذا كانت ميزة موجّهة للمستخدم تعمل فعلًا، شغّلها مرة واحدة من منظور المستخدم وتأكد أن البيانات وصلت إلى قاعدة البيانات. قول السكربت «مُثبَّت» ليس قبولًا.",
-        "حين تفشل الطلبات بلا سبب واضح، دقّق أولًا في مسطرتك أنت: الحدود والمهلات وإعادة المحاولة ومعايير النجاح. تغيير النموذج أو الخدمة ينقل المشكلة نفسها إلى مكان آخر فقط."
+        "قاعدة موجودة لكن لا يستدعيها أحد كأنها غير موجودة: يجب أن تكون في المسار الذي يُنفَّذ فعلًا، لا أن تنتظر تذكّر أحد.",
+        "قبل ترتيب البيانات أو حذفها، اكتب قائمة بما تنوي حذفه. ما أنشأه الآخرون، والنسخ القديمة، وكل ما يصلح كنقطة رجوع يبقى.",
+        "اعتبار البيانات غير المقروءة فارغة وإعادة كتابتها يطمس المحتوى الأصلي بصمت. فإن فشلت القراءة فتوقّف أو ارجع إلى النسخة الاحتياطية.",
+        "إذا تكرر المشكلة مرة ثانية فارفع مستوى قاعدة الفحص بدل سدّ ثقب آخر؛ وإن تكررت ثالثةً فالطريقة نفسها تحتاج تغييرًا.",
+        "«تم» يحتاج دليلًا قابلًا للتكرار: معطوب قبل، سليم بعد، ويُشغَّل مرة واحدة من منظور المستخدم.",
+        "تعديل الملف ليس كتطبيق التعديل: تأكد أنه يعمل فعلًا على المسار الصحيح قبل اعتباره مُسلَّمًا."
       ]
     }
   }
