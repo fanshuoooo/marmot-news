@@ -1,205 +1,205 @@
 {
   "ver": "1.6.8",
   "date": "2026-12-04",
-  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】①开机时的自我恢复会误判：新程序刚起来、还没就绪的十几秒被当成「卡住了」结束掉，再重新拉起一次，用户感觉开机要多等一会儿——现在改成等真正就绪再判定。②「用一阵就变慢、隔一两小时就得重启」查到真因：后台有个只读查询常驻不释放，一直占着数据文件的旧视图，导致文件清理永远做不完、只能越写越大——改成用完即关。【优化/新增了什么】每个自动任务都留一份运行回执：什么时候跑、成没成、失败归到哪一类；查问题先看回执再下结论。【自我学习到了什么】学自内部经验库：①自动任务连败太多次会被系统自动停用，所以「一直没收到报警」不等于一切正常，要先确认检查任务还在启用；②同一个毛病第二次出现，先问「现有哪道检查本该抓到它、为什么没抓到」，而不是再记一条待办；③汇报先给结论再给数据，最后一行只放一个明确的下一步。",
+  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】两处问题的根因都定位清楚了，改法也定了，但修复还没上线：①「用一阵就变慢、隔一两小时就得重启」——后台有个只读查询长期开着不释放，占着数据文件的旧视图，清理永远做不完，文件只增不减；②开机自恢复判断太急，还在准备中的新实例被当故障结束。这两条排进下一次发版，上线后会再公告一次。【优化/新增了什么】每个自动任务都留一份运行回执：什么时候跑、成没成、失败归到哪一类；查问题先看回执再下结论。【自我学习到了什么】学自内部经验库：①「修好了」必须有执行面凭据（文件改了、进程换了、用户这边跑通了），缺一样只能说「已定位待上线」；②同一个毛病第二次出现，先问「现有哪道检查本该抓到它、为什么没抓到」；③报警突然安静，先确认巡检任务本身还在启用。",
   "sections": {
     "skills": [
-      "给每个自动任务建立运行回执：什么时候跑、成功还是失败、失败原因归到哪一类。查问题先看回执，再下结论。",
-      "自动任务连续失败累积到阈值会被系统自动停用——所以看到「安安静静、一个报警都没有」时，第一步先确认这些检查任务本身还在启用，再谈有没有异常。",
-      "开机阶段的判定改成「等就绪再判断」，不再靠固定十几秒硬等；宁可晚一点判定，也不把正在启动的实例误杀。"
+      "新增一份「运行回执」：每个自动任务跑完都留一条记录——什么时候跑、成没成、失败归到哪一类。查问题先看回执，再下结论，不凭记忆。",
+      "任务连败到上限会被系统自动停用，所以「一整天没收到任何报警」不能当成平安：先确认那几个巡检任务自己还在启用，再看有没有异常。",
+      "判断「开机是不是卡住了」改成等程序真正就绪再判，不靠固定十几秒硬等；正在启动的实例不许被误判成故障结束掉。"
     ],
     "bugs": [
-      "开机自我恢复误判：新实例刚启动、还没准备就绪时被判成异常并被结束，系统随后又拉起一次，表现就是开机慢一截。现在把判定时机挪到真正就绪之后。",
-      "「用一段时间就变慢、隔一阵必须重启」：后台一个只读查询长期开着不释放，一直占着数据文件的旧视图，清理永远做不完，文件只增不减。现在改成查询做完立刻关闭。"
+      "「用一段时间就变慢、隔一两小时就得重启」——根因已定位：后台有个只读查询长期开着不释放，一直占着数据文件的旧视图，导致文件清理永远做不完、只能越写越大（本机实测该文件一度涨到 155MB）。已确认必须改成「查完立刻关」，修复与上线排队中。",
+      "开机后程序自己恢复的那套判断太急：新实例刚起来、还在准备的那十几秒被当成「卡住了」结束掉，系统再拉起一次，用户看到的就是开机慢一截。已确认改法是等真正就绪再判定，排进下一次发版。"
     ],
     "lessons": [
-      "断网的时候，失败会成倍堆叠，看起来像服务本身坏了。先分清是「上不了网」还是「程序有错」，再动手。",
-      "同一类报错短时间反复出现，先查是不是同一时间段、同一个原因造成的，别当成很多个问题分别去修。",
-      "日志里「模型出错」这类提示有时只是最后一道遮罩，真正的错在更深一层的读写上；往下翻一层再下结论。",
-      "报警停了不代表没事——很多系统在连续失败到一定次数后会自动把那个检查任务关掉，「没人喊」和「一切正常」是两件事。",
+      "「已经修好了」这句话，必须有执行面的凭据：文件改了没、进程换没换、用户这边跑通了没。三样缺一样，就只能说「已定位、待上线」，不能说「已修复」。",
+      "日志里「模型出错」这类提示有时只是最后一层遮罩，真正的错在更深一层的读写上；往下翻一层再下结论。",
+      "报警停了不等于没事——很多系统在连续失败到一定次数后会把那个检查自动关掉，「没人喊」和「一切正常」是两件事。",
       "同一个毛病第二次出现，先问「现有的哪道检查本该抓到它、为什么没抓到」，补上那道判据，而不是再记一条待办。",
-      "汇报先给结论、再给数据，最后一行只放一个明确的下一步动作。"
+      "断网的时候失败会成倍堆叠，看着像服务本身坏了。先分清是「连不上网」还是「程序有错」，再动手。",
+      "汇报先给结论、再给数据，最后一行只留一个明确的下一步。"
     ]
   },
   "i18n": {
     "en": {
-      "summary": "No new version today - it stays 1.6.8. [Fixed] (1) The self-recovery check at startup was misjudging: during the first dozen seconds after launch, before the new process is actually ready, it was treated as \"stuck\" and shut down, then started again - so startup felt slower. It now waits until it is truly ready. (2) We found the real cause of \"gets slow after a while and needs a restart every hour or two\": a background read-only query stayed open and never released, holding an old view of the data file, so cleanup could never finish and the file only grew. It now closes as soon as it is done. [Improved] Every scheduled task now leaves a run receipt: when it ran, whether it worked, and which bucket a failure falls into. Look at the receipt before concluding anything. [What we learned] From our own experience library: (1) a scheduled task that keeps failing gets switched off automatically after too many failures, so \"no alerts at all\" does not mean \"all good\" - first check the task is still enabled; (2) when the same problem shows up a second time, ask which existing check should have caught it and why it didn't, instead of writing another to-do; (3) report the conclusion first, then the data, and keep the last line to exactly one clear next step.",
+      "summary": "No new version today - it stays 1.6.8. [Fixed] The root cause of two problems is now confirmed and the fix is decided, but it has NOT shipped yet: (1) \"gets slow after a while and needs a restart every hour or two\" - a background read-only query stays open and never releases, holding an old view of the data file, so cleanup never finishes and the file only grows (measured at 155MB on the test machine); (2) the startup self-recovery check is too impatient - a new instance still preparing during its first dozen seconds is treated as stuck and shut down. Both are queued for the next release and will be announced again when they ship. [Improved] Every scheduled task now leaves a run receipt: when it ran, whether it worked, and which bucket a failure falls into. Look at the receipt before concluding anything. [What we learned] From our own experience library: (1) \"it's fixed\" needs evidence from the execution side - the file changed, the process was replaced, and it actually works for the user; if any of the three is missing, say \"located, pending release\" instead; (2) when the same problem shows up a second time, first ask which existing check should have caught it and why it didn't; (3) when alerts suddenly go quiet, first confirm the checking tasks themselves are still enabled.",
       "skills": [
-        "Every scheduled task keeps a run receipt: when it ran, success or failure, and which category the failure falls into. Check the receipt before concluding anything.",
-        "A scheduled task that keeps failing gets switched off automatically once it hits the failure limit. So when everything is quiet and no alerts arrive, first confirm those checks are still enabled - then talk about whether anything is wrong.",
-        "The startup judgement now waits for readiness instead of a fixed dozen seconds of blind waiting. Better to judge a little later than to kill an instance that is still starting."
+        "Every scheduled task now keeps a run receipt: when it ran, success or failure, and which category the failure falls into. Check the receipt before concluding anything, instead of relying on memory.",
+        "A task that keeps failing gets switched off automatically once it hits the failure limit. So \"a whole day with no alerts\" is not proof of health: first confirm those checks are still enabled, then look for problems.",
+        "The \"is startup stuck?\" judgement now waits for the program to be truly ready instead of a fixed dozen seconds of blind waiting. An instance that is still starting must not be mistaken for a fault and shut down."
       ],
       "bugs": [
-        "Startup self-recovery misjudged: a new instance that had just launched and was not ready yet was treated as faulty and terminated, then launched again - the visible effect was a slower startup. The judgement now happens only after it is truly ready.",
-        "\"Gets slow after a while and needs a restart every so often\": a background read-only query stayed open and never released, holding an old view of the data file, so cleanup could never finish and the file only grew. It now closes as soon as it is done."
+        "\"Gets slow after a while and needs a restart every hour or two\" - root cause confirmed: a background read-only query stays open and never releases, holding an old view of the data file, so cleanup can never finish and the file only grows (measured at 155MB on the test machine). The fix is confirmed as \"close it right after the query\" and is waiting to ship.",
+        "The startup self-recovery check is too impatient: a new instance still preparing during its first dozen seconds is judged stuck and terminated, then launched again - the visible effect is a slower startup. The fix is confirmed as \"judge only after it is truly ready\" and is queued for the next release."
       ],
       "lessons": [
-        "When the network is down, failures pile up and look like the service itself is broken. Separate \"no internet\" from \"a bug in the program\" before touching anything.",
-        "When the same kind of error repeats within a short window, check whether it is the same cause in the same time span, instead of fixing it as many separate problems.",
+        "\"It's fixed\" needs evidence from the execution side: did the file change, did the process get replaced, does it work for the user? If any of the three is missing, you may only say \"located, pending release\" - not \"fixed\".",
         "A line like \"model error\" in the log is sometimes only the outermost mask; the real fault sits one layer deeper, in storage reads and writes. Look one layer down before concluding.",
         "Alerts going quiet is not the same as things being fine - many systems switch a check off automatically after enough failures. \"Nobody is shouting\" and \"everything is normal\" are two different things.",
         "When the same problem shows up a second time, ask which existing check should have caught it and why it didn't, then fix that check - don't just write another to-do.",
+        "When the network is down, failures pile up and look like the service itself is broken. Separate \"no internet\" from \"a bug in the program\" before touching anything.",
         "Report the conclusion first, then the data, and keep the last line to exactly one clear next action."
       ]
     },
     "ja": {
-      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】①起動時の自己復旧判定が誤っていました。起動直後の十数秒、まだ準備できていない段階を「固まった」とみなして終了させ、もう一度起動し直していたため、起動が遅く感じられていました。いまは本当に準備できてから判定します。②「しばらく使うと遅くなり、一〜二時間おきに再起動が必要」の真因が判明：バックグラウンドの読み取り専用クエリが開いたまま解放されず、データファイルの古い状態を掴んだままで、整理が最後まで進まずファイルが増える一方でした。使い終わったらすぐ閉じるように変更しました。【改善】各定時タスクが実行記録を残すようになりました。いつ実行したか、成功か失敗か、失敗ならどの分類か。調べるときはまず記録を見てから結論を出します。【自分から学んだこと】自社の経験ライブラリより：①定時タスクは失敗が続くと一定回数で自動的に無効化されるため、「警告が一切来ない」は「異常なし」ではありません。まずタスク自体が有効か確認する。②同じ不具合が二度目に出たら、「どの既存チェックが捕まえるべきで、なぜ捕まえられなかったか」を先に問い、そのチェックを直す。ToDo を一つ増やすだけにしない。③報告は結論を先に、次にデータ、最終行は明確な次の一手を一つだけ。",
+      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】二つの問題は原因究明と修正方針が確定しましたが、まだ配信されていません。①「しばらく使うと遅くなり、一?二時間おきに再起動が必要」——バックグラウンドの読み取り専用クエリが開いたまま解放されず、データファイルの古い状態を掴み続けるため整理が終わらず、ファイルが増える一方でした（検証機で 155MB まで肥大）。②起動時の自己復旧判定がせっかちで、準備中の十数秒を「固まった」とみなして終了させていました。いずれも次のリリースに組み込み、配信時にあらためてお知らせします。【改善】各定時タスクが実行記録を残すようになりました。いつ実行したか、成功か失敗か、失敗ならどの分類か。調べるときはまず記録を見てから結論を出します。【自分から学んだこと】自社の経験ライブラリより：①「直った」には実行面の証拠が必要——ファイルが変わったか、プロセスが入れ替わったか、利用者側で動いたか。一つでも欠けたら「原因判明?配信待ち」としか言えません。②同じ不具合が二度目に出たら、まず「どの既存チェックが捕まえるべきで、なぜ捕まらなかったか」を問う。③警告が急に静かになったら、まず監視タスク自体が有効か確認する。",
       "skills": [
-        "各定時タスクが実行記録を残します。いつ実行したか、成功か失敗か、失敗ならどの分類か。調べるときはまず記録を見てから結論を出します。",
-        "定時タスクは失敗が積み重なると上限で自動的に無効化されます。だから「静かで警告が一つも来ない」ときは、まずそのチェックタスク自体が有効か確認してから、異常の有無を話します。",
-        "起動時の判定は、決め打ちの十数秒待つ方式をやめて「準備できるまで待つ」に変えました。判定が少し遅れるほうが、起動中のインスタンスを誤って止めるよりましです。"
+        "各定時タスクが実行記録を残します。いつ実行したか、成功か失敗か、失敗ならどの分類か。調べるときは記憶ではなくまず記録を見てから結論を出します。",
+        "失敗が上限に達したタスクは自動的に無効化されます。だから「一日中警告が一つも来ない」は無事の証拠ではありません。まず監視タスク自体が有効か確認し、それから異常の有無を見ます。",
+        "「起動が固まっているか」の判定は、決め打ちの十数秒待つ方式をやめて、本当に準備できるまで待つ形にしました。起動中のインスタンスを誤って異常とみなして終了させてはいけません。"
       ],
       "bugs": [
-        "起動時の自己復旧の誤判定：起動したばかりでまだ準備できていないインスタンスを異常とみなして終了させ、そのあと再度起動していました。見た目には起動が遅くなります。いまは本当に準備できてから判定します。",
-        "「しばらく使うと遅くなり、時々再起動が必要」：バックグラウンドの読み取り専用クエリが開いたまま解放されず、データファイルの古い状態を掴み続けたため、整理が終わらずファイルが増える一方でした。いまは処理が終わり次第すぐ閉じます。"
+        "「しばらく使うと遅くなり、一?二時間おきに再起動が必要」——原因確定：バックグラウンドの読み取り専用クエリが開いたまま解放されず、データファイルの古い状態を掴み続けたため、整理が永遠に終わらずファイルが増える一方でした（検証機で 155MB）。修正方針は「使い終わったらすぐ閉じる」で確定、配信待ちです。",
+        "起動時の自己復旧判定がせっかち：起動直後でまだ準備中の十数秒を「固まった」と判断して終了させ、そのあと再度起動していました。見た目には起動が遅くなります。修正方針は「本当に準備できてから判定する」で確定、次のリリースに組み込みます。"
       ],
       "lessons": [
-        "ネットワークが切れると失敗が積み上がり、サービス自体が壊れたように見えます。まず「ネットにつながらない」のか「プログラムの不具合」なのかを切り分けてから動く。",
-        "同じ種類のエラーが短時間に繰り返すときは、同じ時間帯・同じ原因ではないかを先に確認する。多くの別問題として一つずつ直さない。",
+        "「直った」には実行面の証拠が必要です。ファイルは変わったか、プロセスは入れ替わったか、利用者側で動いたか。一つでも欠けたら「原因判明?配信待ち」としか言えません。",
         "ログの「モデルエラー」という表示は最後の覆いであることがあり、本当の原因はその下の読み書きにあります。結論の前に一层下を見る。",
         "警告が止まったことは無事の証拠ではありません。多くのシステムは失敗が一定回数続くとそのチェックを自動で切ります。「誰も叫んでいない」と「すべて正常」は別のことです。",
         "同じ不具合が二度目に出たら、「どの既存チェックが捕まえるべきで、なぜ捕まらなかったか」を先に問い、その判定を補う。ToDo を増やすだけにしない。",
+        "ネットワークが切れると失敗が積み上がり、サービス自体が壊れたように見えます。まず「ネットにつながらない」のか「プログラムの不具合」なのかを切り分けてから動く。",
         "報告は結論を先に、次にデータ、最終行は明確な次の一手を一つだけ。"
       ]
     },
     "ko": {
-      "summary": "오늘은 새 버전 배포가 없습니다. 버전은 1.6.8 그대로입니다. [수정] ①시작 시 자기 복구 판정이 잘못되고 있었습니다. 새 프로세스가 막 뜬 뒤 아직 준비되지 않은 십여 초를 '멈췄다'고 보고 종료시킨 뒤 다시 띄웠기 때문에 시작이 느리게 느껴졌습니다. 이제는 정말 준비된 뒤에 판정합니다. ②'한참 쓰면 느려지고 한두 시간마다 재시작해야 한다'의 진짜 원인을 찾았습니다. 백그라운드의 읽기 전용 조회가 열린 채 해제되지 않아 데이터 파일의 옛 상태를 붙잡고 있었고, 그래서 정리가 끝나지 않고 파일만 계속 커졌습니다. 이제는 쓰고 나면 바로 닫습니다. [개선] 모든 정기 작업이 실행 기록을 남깁니다. 언제 돌았는지, 성공인지 실패인지, 실패라면 어느 분류인지. 문제를 볼 때는 먼저 기록을 보고 결론을 냅니다. [스스로 배운 것] 자체 경험 라이브러리에서: ①정기 작업은 실패가 계속 쌓이면 일정 횟수에서 자동으로 꺼집니다. 그래서 '경고가 하나도 없다'는 '이상 없음'이 아닙니다. 먼저 그 작업이 아직 켜져 있는지 확인하세요. ②같은 문제가 두 번째 나타나면 '어떤 기존 점검이 이걸 잡았어야 하고 왜 못 잡았나'를 먼저 묻고 그 점검을 고칩니다. 할 일만 하나 더 적지 않습니다. ③보고는 결론을 먼저, 다음에 데이터, 마지막 줄은 명확한 다음 행동 하나만.",
+      "summary": "오늘은 새 버전 배포가 없습니다. 버전은 1.6.8 그대로입니다. [수정] 두 가지 문제는 원인과 수정 방향이 확정되었지만 아직 배포되지 않았습니다: (1) '한참 쓰면 느려지고 한두 시간마다 재시작해야 함' - 백그라운드 읽기 전용 쿼리가 계속 열려 있으면서 해제되지 않아 데이터 파일의 오래된 상태를 붙잡고 있었고, 그래서 정리가 끝나지 않고 파일만 커졌습니다(검증기에서 155MB까지 증가). (2) 시작 시 자체 복구 판단이 너무 급해서, 아직 준비 중인 첫 십여 초를 '멈춤'으로 보고 종료시켰습니다. 둘 다 다음 릴리스에 넣고, 배포되면 다시 공지합니다. [개선] 모든 자동 작업이 실행 기록을 남깁니다: 언제 돌았는지, 성공인지 실패인지, 실패라면 어느 분류인지. 결론 전에 기록부터 봅니다. [배운 것] 자체 경험 라이브러리에서: (1) '고쳤다'에는 실행 측 증거가 필요합니다 - 파일이 바뀌었는지, 프로세스가 교체되었는지, 사용자 쪽에서 실제로 되는지. 셋 중 하나라도 빠지면 '원인 파악, 배포 대기'라고만 말해야 합니다. (2) 같은 문제가 두 번째 나타나면 먼저 '어떤 기존 점검이 잡았어야 하고 왜 못 잡았는지'를 묻습니다. (3) 경고가 갑자기 조용해지면 먼저 점검 작업 자체가 살아 있는지 확인합니다.",
       "skills": [
-        "모든 정기 작업이 실행 기록을 남깁니다. 언제 돌았는지, 성공인지 실패인지, 실패라면 어느 분류인지. 문제를 볼 때는 먼저 기록을 보고 결론을 냅니다.",
-        "정기 작업은 실패가 쌓여 한계에 닿으면 시스템이 자동으로 꺼 버립니다. 그래서 '조용하고 경고가 하나도 없을' 때는 먼저 그 점검 작업이 아직 켜져 있는지 확인한 다음에 이상 여부를 이야기합니다.",
-        "시작 판정은 정해진 십여 초를 기다리는 방식에서 '준비될 때까지 기다리는' 방식으로 바꿨습니다. 판정이 조금 늦는 편이, 시작 중인 인스턴스를 잘못 끄는 것보다 낫습니다."
+        "모든 자동 작업이 실행 기록을 남깁니다: 언제 돌았는지, 성공인지 실패인지, 실패라면 어느 분류인지. 기억이 아니라 기록을 먼저 보고 결론을 냅니다.",
+        "실패가 한도에 도달한 작업은 시스템이 자동으로 꺼 버립니다. 그래서 '하루 종일 경고가 하나도 없다'는 안전의 증거가 아닙니다. 먼저 그 점검 작업이 아직 켜져 있는지 확인하고, 그다음 이상 여부를 봅니다.",
+        "'시작이 멈췄는가' 판단은 정해진 십여 초를 무작정 기다리는 대신 정말 준비될 때까지 기다리도록 바꿨습니다. 시작 중인 인스턴스를 잘못 장애로 보고 종료시키면 안 됩니다."
       ],
       "bugs": [
-        "시작 시 자기 복구 오판: 막 뜬 뒤 아직 준비되지 않은 인스턴스를 이상으로 보고 종료시킨 다음 다시 띄웠습니다. 눈에 보이는 증상은 시작이 느려지는 것이었습니다. 이제는 정말 준비된 뒤에만 판정합니다.",
-        "'한참 쓰면 느려지고 이따금 재시작이 필요하다': 백그라운드 읽기 전용 조회가 열린 채 해제되지 않아 데이터 파일의 옛 상태를 계속 붙잡았고, 그래서 정리가 끝나지 않고 파일만 커졌습니다. 이제는 끝나면 바로 닫습니다."
+        "'한참 쓰면 느려지고 한두 시간마다 재시작 필요' - 원인 확정: 백그라운드 읽기 전용 쿼리가 열린 채 해제되지 않아 데이터 파일의 오래된 상태를 붙잡았고, 정리가 영영 끝나지 않아 파일만 커졌습니다(검증기 155MB). 수정 방향은 '조회가 끝나면 즉시 닫기'로 확정, 배포 대기 중입니다.",
+        "시작 시 자체 복구 판단이 너무 급했습니다: 갓 시작해 아직 준비 중인 인스턴스를 '멈춤'으로 판단해 종료시키고 다시 띄웠습니다. 눈에 보이는 효과는 시작이 느려지는 것입니다. 수정 방향은 '정말 준비된 뒤에 판단'으로 확정, 다음 릴리스에 넣습니다."
       ],
       "lessons": [
-        "네트워크가 끊기면 실패가 겹겹이 쌓여 서비스 자체가 고장 난 것처럼 보입니다. 먼저 '인터넷이 안 된다'와 '프로그램에 버그가 있다'를 갈라 놓고 손을 대세요.",
-        "같은 종류의 오류가 짧은 시간에 반복되면, 같은 시간대에 같은 원인인지 먼저 확인하세요. 여러 개의 다른 문제로 나눠 하나씩 고치지 마세요.",
-        "로그의 '모델 오류' 같은 문구는 마지막 겉포장일 때가 있습니다. 진짜 원인은 그 아래 읽기/쓰기에 있으니, 결론 전에 한 겹 더 내려가 보세요.",
-        "경고가 멈춘 것이 괜찮다는 증거는 아닙니다. 많은 시스템이 실패가 일정 횟수 이어지면 그 점검을 자동으로 꺼 버립니다. '아무도 소리치지 않는다'와 '모두 정상'은 다른 일입니다.",
-        "같은 문제가 두 번째 나타나면 '어떤 기존 점검이 이걸 잡았어야 하고 왜 못 잡았나'를 먼저 묻고 그 판정을 보강하세요. 할 일만 하나 더 적지 마세요.",
-        "보고는 결론을 먼저, 다음에 데이터, 마지막 줄은 명확한 다음 행동 하나만."
+        "'고쳤다'에는 실행 측 증거가 필요합니다: 파일이 바뀌었는지, 프로세스가 교체되었는지, 사용자 쪽에서 되는지. 셋 중 하나라도 빠지면 '원인 파악, 배포 대기'라고만 말할 수 있습니다.",
+        "로그의 '모델 오류' 표시는 마지막 가면일 때가 있고, 진짜 원인은 그 아래 읽기/쓰기에 있습니다. 결론 전에 한 층 더 내려다봅니다.",
+        "경고가 멈춘 것은 안전의 증거가 아닙니다. 많은 시스템이 실패가 일정 횟수 이어지면 그 점검을 자동으로 끕니다. '아무도 외치지 않음'과 '모두 정상'은 다른 일입니다.",
+        "같은 문제가 두 번째 나타나면 '어떤 기존 점검이 잡았어야 하고 왜 못 잡았는지'를 먼저 묻고 그 판단을 보강합니다. 할 일만 하나 더 적지 않습니다.",
+        "네트워크가 끊기면 실패가 쌓여 서비스 자체가 고장 난 것처럼 보입니다. 먼저 '인터넷이 안 됨'과 '프로그램 오류'를 구분한 뒤 움직입니다.",
+        "보고는 결론을 먼저, 다음에 데이터, 마지막 줄은 명확한 다음 한 걸음만."
       ]
     },
     "es": {
-      "summary": "Hoy no hay versión nueva: sigue en 1.6.8. [Corregido] (1) La autocomprobación al arrancar se equivocaba: en los primeros segundos, cuando el proceso nuevo aún no está listo, lo daba por «colgado», lo cerraba y lo volvía a lanzar, y el arranque se sentía más lento. Ahora espera a que esté realmente listo. (2) Encontramos la causa real de «se pone lento con el uso y hay que reiniciar cada hora o dos»: una consulta de solo lectura en segundo plano quedaba abierta sin liberarse y retenía una vista antigua del archivo de datos, así que la limpieza nunca terminaba y el archivo solo crecía. Ahora se cierra en cuanto termina. [Mejorado] Cada tarea programada deja un registro de ejecución: cuándo corrió, si salió bien y en qué categoría cae un fallo. Mira el registro antes de sacar conclusiones. [Lo que aprendimos] De nuestra propia biblioteca de experiencia: (1) una tarea programada que falla muchas veces seguidas se desactiva sola, así que «no llega ninguna alerta» no significa «todo bien»: primero comprueba que la tarea sigue activa; (2) cuando el mismo problema aparece por segunda vez, pregunta qué comprobación existente debía detectarlo y por qué no lo hizo, en vez de apuntar otra tarea pendiente; (3) informa primero la conclusión, luego los datos, y deja la última línea para un único paso siguiente claro.",
+      "summary": "Hoy no hay versión nueva: sigue en 1.6.8. [Corregido] La causa de dos problemas está confirmada y la corrección ya decidida, pero todavía NO se ha publicado: (1) «se pone lento con el uso y hay que reiniciar cada hora o dos»: una consulta de solo lectura en segundo plano queda abierta y no se libera, reteniendo una vista antigua del archivo de datos, así que la limpieza nunca termina y el archivo solo crece (medido en 155MB en la máquina de prueba); (2) la autocomprobación de arranque es demasiado impaciente: una instancia nueva que aún se está preparando en sus primeros segundos se da por colgada y se cierra. Ambas están en cola para la próxima versión y se anunciarán de nuevo cuando salgan. [Mejorado] Cada tarea programada deja un registro de ejecución: cuándo corrió, si salió bien y en qué categoría cae un fallo. Mira el registro antes de sacar conclusiones. [Lo que aprendimos] De nuestra propia biblioteca de experiencia: (1) «ya está arreglado» exige pruebas del lado de la ejecución: ¿cambió el archivo, se reemplazó el proceso, funciona para el usuario? Si falta una de las tres, solo se puede decir «localizado, pendiente de publicación»; (2) cuando el mismo problema aparece por segunda vez, pregunta primero qué comprobación existente debía detectarlo y por qué no lo hizo; (3) cuando las alertas se callan de golpe, primero confirma que las tareas de vigilancia siguen activas.",
       "skills": [
-        "Cada tarea programada deja un registro de ejecución: cuándo corrió, éxito o fallo, y en qué categoría cae el fallo. Revisa el registro antes de concluir nada.",
-        "Si una tarea programada falla muchas veces seguidas, el sistema la desactiva sola. Por eso, cuando todo está en silencio y no llega ninguna alerta, lo primero es comprobar que esas tareas de vigilancia siguen activas, y solo después hablar de si hay algo mal.",
-        "La decisión de arranque ahora espera a que esté listo en vez de esperar a ciegas unos segundos fijos. Mejor decidir un poco más tarde que matar una instancia que aún está arrancando."
+        "Cada tarea programada deja un registro de ejecución: cuándo corrió, éxito o fallo, y en qué categoría cae el fallo. Revisa el registro antes de concluir nada, en vez de fiarte de la memoria.",
+        "Una tarea que falla repetidamente se desactiva sola al llegar al límite. Así que «un día entero sin ninguna alerta» no prueba que todo esté bien: primero confirma que esas tareas de vigilancia siguen activas, y luego busca problemas.",
+        "La decisión de «¿está colgado el arranque?» ahora espera a que el programa esté realmente listo en vez de esperar a ciegas unos segundos fijos. Una instancia que aún está arrancando no debe confundirse con un fallo y cerrarse."
       ],
       "bugs": [
-        "Autocomprobación de arranque mal calibrada: una instancia recién lanzada, aún sin estar lista, se daba por defectuosa y se cerraba; el sistema la volvía a lanzar y el efecto visible era un arranque más lento. Ahora se decide solo cuando está realmente lista.",
-        "«Se pone lento tras un rato y hay que reiniciar cada cierto tiempo»: una consulta de solo lectura en segundo plano quedaba abierta y retenía una vista antigua del archivo de datos, de modo que la limpieza no podía terminar y el archivo solo crecía. Ahora se cierra al terminar."
+        "«Se pone lento tras un rato y hay que reiniciar cada hora o dos»: causa confirmada. Una consulta de solo lectura en segundo plano queda abierta y no se libera, reteniendo una vista antigua del archivo de datos, de modo que la limpieza nunca puede terminar y el archivo solo crece (155MB medidos en la máquina de prueba). La corrección ya está decidida: «cerrarla en cuanto termina» y espera publicación.",
+        "La autocomprobación de arranque es demasiado impaciente: una instancia recién lanzada, aún preparándose en sus primeros segundos, se da por colgada y se termina, y luego se lanza otra vez; el efecto visible es un arranque más lento. La corrección ya está decidida: «decidir solo cuando esté realmente lista» y va en la próxima versión."
       ],
       "lessons": [
-        "Cuando se cae la red, los fallos se acumulan y parece que el servicio está roto. Separa «no hay internet» de «hay un error en el programa» antes de tocar nada.",
-        "Cuando el mismo tipo de error se repite en poco tiempo, comprueba si es la misma causa en la misma franja, en vez de arreglarlo como muchos problemas distintos.",
+        "«Ya está arreglado» exige pruebas del lado de la ejecución: ¿cambió el archivo, se reemplazó el proceso, funciona para el usuario? Si falta una de las tres, solo puedes decir «localizado, pendiente de publicación», no «arreglado».",
         "Un aviso como «error de modelo» en el registro a veces es solo la última capa; el fallo real está una capa más abajo, en las lecturas y escrituras. Mira una capa más antes de concluir.",
         "Que las alertas se callen no significa que todo esté bien: muchos sistemas apagan solos una comprobación tras suficientes fallos. «Nadie grita» y «todo es normal» son cosas distintas.",
         "Cuando el mismo problema aparece por segunda vez, pregunta qué comprobación existente debía detectarlo y por qué no lo hizo, y refuerza esa comprobación; no anotes otra pendiente.",
+        "Cuando se cae la red, los fallos se acumulan y parece que el servicio está roto. Separa «no hay internet» de «hay un error en el programa» antes de tocar nada.",
         "Informa primero la conclusión, luego los datos, y deja la última línea para un único paso siguiente claro."
       ]
     },
     "fr": {
-      "summary": "Pas de nouvelle version aujourd'hui : on reste en 1.6.8. [Corrigé] (1) L'auto-vérification au démarrage jugeait mal : pendant les premières dizaines de secondes, avant que le nouveau processus soit prêt, il était considéré comme « bloqué », arrêté puis relancé, ce qui donnait l'impression d'un démarrage plus lent. Désormais, on attend qu'il soit vraiment prêt. (2) On a trouvé la vraie cause de « ça ralentit après un moment et il faut redémarrer toutes les une ou deux heures » : une requête en lecture seule en arrière-plan restait ouverte sans jamais être libérée et retenait une ancienne vue du fichier de données, si bien que le nettoyage ne pouvait jamais aboutir et que le fichier ne faisait que grossir. Elle est maintenant fermée dès qu'elle a fini. [Amélioré] Chaque tâche planifiée laisse désormais un journal d'exécution : quand elle a tourné, si elle a réussi et dans quelle catégorie tombe un échec. Regardez le journal avant de conclure. [Ce que nous avons appris] De notre propre bibliothèque d'expérience : (1) une tâche planifiée qui échoue trop souvent est désactivée automatiquement, donc « aucune alerte » ne veut pas dire « tout va bien » : vérifiez d'abord que la tâche est toujours active ; (2) quand le même problème réapparaît une deuxième fois, demandez-vous quel contrôle existant aurait dû l'attraper et pourquoi il ne l'a pas fait, au lieu de noter une tâche de plus ; (3) annoncez d'abord la conclusion, puis les données, et gardez la dernière ligne pour une seule prochaine étape claire.",
+      "summary": "Pas de nouvelle version aujourd'hui : on reste en 1.6.8. [Corrigé] La cause de deux problèmes est confirmée et la correction décidée, mais elle n'est PAS encore livrée : (1) « ça ralentit après un moment et il faut redémarrer toutes les une ou deux heures » : une requête en lecture seule en arrière-plan reste ouverte sans jamais être libérée et retient une ancienne vue du fichier de données, si bien que le nettoyage n'aboutit jamais et que le fichier ne fait que grossir (155 Mo mesurés sur la machine de test) ; (2) l'auto-vérification au démarrage est trop pressée : une instance encore en préparation dans ses premières secondes est jugée bloquée et arrêtée. Les deux sont planifiées pour la prochaine version et seront annoncées de nouveau à ce moment-là. [Amélioré] Chaque tache planifiée laisse un journal d'exécution : quand elle a tourné, si elle a réussi et dans quelle catégorie tombe un échec. Regardez le journal avant de conclure. [Ce que nous avons appris] De notre propre bibliothèque d'expérience : (1) « c'est réparé » exige des preuves du côté de l'exécution : le fichier a-t-il changé, le processus a-t-il été remplacé, cela fonctionne-t-il chez l'utilisateur ? S'il en manque une, on ne peut dire que « localisé, en attente de livraison » ; (2) quand le même problème réappara?t une deuxième fois, demandez d'abord quel contr?le existant aurait d? l'attraper et pourquoi il ne l'a pas fait ; (3) quand les alertes se taisent d'un coup, vérifiez d'abord que les taches de surveillance sont toujours actives.",
       "skills": [
-        "Chaque tâche planifiée laisse un journal d'exécution : quand elle a tourné, succès ou échec, et dans quelle catégorie tombe l'échec. Regardez le journal avant de conclure quoi que ce soit.",
-        "Une tâche planifiée qui échoue plusieurs fois de suite est désactivée automatiquement par le système. Donc quand tout est silencieux et qu'aucune alerte n'arrive, commencez par vérifier que ces contrôles sont toujours actifs, avant de parler d'anomalie.",
-        "Le jugement au démarrage attend désormais que tout soit prêt au lieu d'attendre aveuglément un nombre fixe de secondes. Mieux vaut juger un peu plus tard que tuer une instance encore en train de démarrer."
+        "Chaque tache planifiée laisse un journal d'exécution : quand elle a tourné, succès ou échec, et dans quelle catégorie tombe l'échec. Regardez le journal avant de conclure quoi que ce soit, au lieu de vous fier à la mémoire.",
+        "Une tache qui échoue plusieurs fois de suite est désactivée automatiquement à la limite. Donc « une journée entière sans aucune alerte » ne prouve pas que tout va bien : vérifiez d'abord que ces surveillances sont toujours actives, puis cherchez des anomalies.",
+        "Le jugement « le démarrage est-il bloqué ? » attend désormais que le programme soit vraiment prêt au lieu d'attendre aveuglément un nombre fixe de secondes. Une instance encore en train de démarrer ne doit pas être prise pour une panne et arrêtée."
       ],
       "bugs": [
-        "Auto-vérification de démarrage mal réglée : une instance tout juste lancée, pas encore prête, était jugée défaillante et arrêtée, puis relancée — l'effet visible était un démarrage plus lent. Le jugement n'a lieu qu'une fois qu'elle est vraiment prête.",
-        "« Ça ralentit après un moment et il faut redémarrer de temps en temps » : une requête en lecture seule en arrière-plan restait ouverte et retenait une ancienne vue du fichier de données, si bien que le nettoyage ne pouvait pas aboutir et que le fichier ne faisait que grossir. Elle se ferme maintenant dès qu'elle a fini."
+        "« ?a ralentit après un moment et il faut redémarrer toutes les une ou deux heures » : cause confirmée. Une requête en lecture seule en arrière-plan reste ouverte et retient une ancienne vue du fichier de données, si bien que le nettoyage ne peut jamais aboutir et que le fichier ne fait que grossir (155 Mo mesurés sur la machine de test). La correction est confirmée : « la fermer dès qu'elle a fini », en attente de livraison.",
+        "L'auto-vérification au démarrage est trop pressée : une instance tout juste lancée, encore en préparation dans ses premières secondes, est jugée bloquée et arrêtée, puis relancée ; l'effet visible est un démarrage plus lent. La correction est confirmée : « juger seulement une fois vraiment prête », prévue pour la prochaine version."
       ],
       "lessons": [
-        "Quand le réseau tombe, les échecs s'empilent et on croit que le service est cassé. Séparez « pas d'internet » de « bug dans le programme » avant de toucher à quoi que ce soit.",
-        "Quand le même type d'erreur se répète en peu de temps, vérifiez s'il s'agit de la même cause sur la même plage horaire, au lieu de le traiter comme plusieurs problèmes distincts.",
+        "« C'est réparé » exige des preuves du côté de l'exécution : le fichier a-t-il changé, le processus a-t-il été remplacé, cela fonctionne-t-il chez l'utilisateur ? S'il en manque une, vous ne pouvez dire que « localisé, en attente de livraison », pas « réparé ».",
         "Une ligne du type « erreur de modèle » dans le journal n'est parfois que le dernier masque ; la vraie panne est une couche plus bas, dans les lectures et écritures. Regardez une couche plus bas avant de conclure.",
-        "Des alertes qui se taisent ne prouvent pas que tout va bien : beaucoup de systèmes désactivent seuls un contrôle après un certain nombre d'échecs. « Personne ne crie » et « tout est normal » sont deux choses différentes.",
-        "Quand le même problème réapparaît une deuxième fois, demandez-vous quel contrôle existant aurait dû l'attraper et pourquoi il ne l'a pas fait, puis renforcez ce contrôle — n'ajoutez pas seulement une note.",
+        "Des alertes qui se taisent ne prouvent pas que tout va bien : beaucoup de systèmes désactivent seuls un contr?le après un certain nombre d'échecs. « Personne ne crie » et « tout est normal » sont deux choses différentes.",
+        "Quand le même problème réappara?t une deuxième fois, demandez quel contr?le existant aurait d? l'attraper et pourquoi il ne l'a pas fait, puis renforcez ce contr?le — n'ajoutez pas seulement une note.",
+        "Quand le réseau tombe, les échecs s'empilent et on croit que le service est cassé. Séparez « pas d'internet » de « bug dans le programme » avant de toucher à quoi que ce soit.",
         "Annoncez d'abord la conclusion, puis les données, et gardez la dernière ligne pour une seule prochaine étape claire."
       ]
     },
     "de": {
-      "summary": "Heute keine neue Version - es bleibt bei 1.6.8. [Behoben] (1) Die Selbstprüfung beim Start urteilte falsch: In den ersten Sekunden, wenn der neue Prozess noch nicht bereit ist, wurde er als \"hängt\" eingestuft, beendet und erneut gestartet - der Start fühlte sich dadurch langsamer an. Jetzt wird erst geurteilt, wenn er wirklich bereit ist. (2) Die wahre Ursache für \"wird nach einer Weile langsam, muss alle ein bis zwei Stunden neu gestartet werden\" ist gefunden: Eine Lesabfrage im Hintergrund blieb offen und gab nie frei, hielt eine alte Sicht auf die Datendatei und verhinderte, dass die Aufräumarbeit je fertig wurde - die Datei wuchs nur noch. Jetzt wird sie sofort nach Gebrauch geschlossen. [Verbessert] Jede geplante Aufgabe hinterlässt jetzt einen Laufbeleg: wann sie lief, ob es geklappt hat und in welche Kategorie ein Fehler fällt. Erst den Beleg ansehen, dann Schlüsse ziehen. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) Eine geplante Aufgabe, die oft hintereinander scheitert, wird automatisch abgeschaltet - \"es kommt gar keine Warnung\" heißt also nicht \"alles in Ordnung\"; prüfe zuerst, ob die Aufgabe noch aktiv ist; (2) taucht dasselbe Problem zum zweiten Mal auf, frag zuerst, welche bestehende Prüfung es hätte fangen müssen und warum nicht, und repariere diese Prüfung, statt eine weitere Notiz anzulegen; (3) erst das Ergebnis, dann die Daten, und die letzte Zeile gehört genau einem klaren nächsten Schritt.",
+      "summary": "Heute keine neue Version - es bleibt bei 1.6.8. [Behoben] Die Ursache zweier Probleme ist best?tigt und die L?sung entschieden, aber noch NICHT ausgeliefert: (1) \"wird nach einer Weile langsam, muss alle ein bis zwei Stunden neu gestartet werden\" - eine Lesabfrage im Hintergrund bleibt offen und gibt nie frei, h?lt eine alte Sicht auf die Datendatei, sodass das Aufr?umen nie fertig wird und die Datei nur w?chst (auf dem Testrechner 155 MB gemessen); (2) die Selbstprüfung beim Start ist zu ungeduldig: Eine neue Instanz, die in den ersten Sekunden noch vorbereitet wird, gilt als h?ngend und wird beendet. Beides ist für die n?chste Version eingeplant und wird beim Ausliefern erneut angekündigt. [Verbessert] Jede geplante Aufgabe hinterl?sst jetzt einen Laufbeleg: wann sie lief, ob es geklappt hat und in welche Kategorie ein Fehler f?llt. Erst den Beleg ansehen, dann Schlüsse ziehen. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) \"ist repariert\" braucht Belege aus der Ausführung: Hat sich die Datei ge?ndert, wurde der Prozess ersetzt, funktioniert es beim Nutzer? Fehlt eines davon, darf es nur \"gefunden, wartet auf Auslieferung\" hei?en; (2) taucht dasselbe Problem zum zweiten Mal auf, frag zuerst, welche bestehende Prüfung es h?tte fangen müssen und warum nicht; (3) wenn Warnungen pl?tzlich verstummen, prüfe zuerst, ob die Prüfaufgaben selbst noch aktiv sind.",
       "skills": [
-        "Jede geplante Aufgabe hinterlässt einen Laufbeleg: wann sie lief, Erfolg oder Fehler, und in welche Kategorie der Fehler fällt. Erst den Beleg ansehen, dann Schlüsse ziehen.",
-        "Eine geplante Aufgabe, die immer wieder scheitert, wird nach einer Grenze vom System automatisch abgeschaltet. Wenn es also ganz still ist und keine Warnung kommt, prüfe zuerst, ob diese Prüfaufgaben noch aktiv sind - und rede erst dann darüber, ob etwas nicht stimmt.",
-        "Die Beurteilung beim Start wartet jetzt auf die Bereitschaft, statt blind eine feste Zahl Sekunden zu warten. Etwas später zu urteilen ist besser, als eine noch startende Instanz abzuschießen."
+        "Jede geplante Aufgabe hinterl?sst einen Laufbeleg: wann sie lief, Erfolg oder Fehler, und in welche Kategorie der Fehler f?llt. Erst den Beleg ansehen, dann Schlüsse ziehen - nicht aus dem Ged?chtnis.",
+        "Eine Aufgabe, die wiederholt scheitert, wird an der Grenze automatisch abgeschaltet. \"Ein ganzer Tag ohne jede Warnung\" ist also kein Beweis für Gesundheit: Prüfe zuerst, ob diese Prüfaufgaben noch aktiv sind, und suche dann nach Auff?lligkeiten.",
+        "Die Frage \"h?ngt der Start?\" wartet jetzt, bis das Programm wirklich bereit ist, statt blind eine feste Zahl Sekunden zu warten. Eine noch startende Instanz darf nicht für einen Fehler gehalten und beendet werden."
       ],
       "bugs": [
-        "Selbstprüfung beim Start falsch eingestellt: Eine gerade gestartete, noch nicht bereite Instanz wurde als fehlerhaft eingestuft und beendet, danach erneut gestartet - sichtbar war ein langsamerer Start. Geurteilt wird jetzt erst, wenn sie wirklich bereit ist.",
-        "\"Wird nach einer Weile langsam und muss ab und zu neu gestartet werden\": Eine Lesabfrage im Hintergrund blieb offen und hielt eine alte Sicht auf die Datendatei, sodass das Aufräumen nie fertig wurde und die Datei nur wuchs. Jetzt schließt sie sich, sobald sie fertig ist."
+        "\"Wird nach einer Weile langsam und muss alle ein bis zwei Stunden neu gestartet werden\" - Ursache best?tigt: Eine Lesabfrage im Hintergrund bleibt offen und gibt nie frei, h?lt eine alte Sicht auf die Datendatei, sodass das Aufr?umen nie fertig wird und die Datei nur w?chst (155 MB auf dem Testrechner). Die L?sung steht fest: \"sofort nach der Abfrage schlie?en\" - wartet auf Auslieferung.",
+        "Die Selbstprüfung beim Start ist zu ungeduldig: Eine gerade gestartete, noch vorbereitete Instanz wird als h?ngend beurteilt und beendet, danach erneut gestartet - sichtbar ist ein langsamerer Start. Die L?sung steht fest: \"erst urteilen, wenn wirklich bereit\" - eingeplant für die n?chste Version."
       ],
       "lessons": [
-        "Wenn das Netz weg ist, stapeln sich Fehler und es sieht aus, als wäre der Dienst kaputt. Trenne zuerst \"kein Internet\" von \"ein Fehler im Programm\", bevor du etwas anfasst.",
-        "Wenn dieselbe Fehlerart sich in kurzer Zeit wiederholt, prüfe, ob es dieselbe Ursache im selben Zeitfenster ist, statt sie als viele einzelne Probleme zu reparieren.",
-        "Eine Zeile wie \"Modellfehler\" im Log ist manchmal nur die äußerste Maske; der echte Fehler sitzt eine Schicht tiefer im Lesen und Schreiben. Schau eine Schicht tiefer, bevor du urteilst.",
-        "Dass Warnungen verstummen, heißt nicht, dass alles in Ordnung ist - viele Systeme schalten eine Prüfung nach genügend Fehlern automatisch ab. \"Niemand ruft\" und \"alles normal\" sind zwei verschiedene Dinge.",
-        "Taucht dasselbe Problem zum zweiten Mal auf, frag zuerst, welche bestehende Prüfung es hätte fangen müssen und warum nicht, und stärke diese Prüfung - lege nicht nur eine weitere Notiz an.",
-        "Erst das Ergebnis, dann die Daten, und die letzte Zeile gehört genau einem klaren nächsten Schritt."
+        "\"Ist repariert\" braucht Belege aus der Ausführung: Hat sich die Datei ge?ndert, wurde der Prozess ersetzt, funktioniert es beim Nutzer? Fehlt eines davon, darfst du nur \"gefunden, wartet auf Auslieferung\" sagen - nicht \"repariert\".",
+        "Eine Zeile wie \"Modellfehler\" im Log ist manchmal nur die ?u?erste Maske; der echte Fehler sitzt eine Schicht tiefer im Lesen und Schreiben. Schau eine Schicht tiefer, bevor du urteilst.",
+        "Dass Warnungen verstummen, hei?t nicht, dass alles in Ordnung ist - viele Systeme schalten eine Prüfung nach genügend Fehlern automatisch ab. \"Niemand ruft\" und \"alles normal\" sind zwei verschiedene Dinge.",
+        "Taucht dasselbe Problem zum zweiten Mal auf, frag zuerst, welche bestehende Prüfung es h?tte fangen müssen und warum nicht, und st?rke diese Prüfung - lege nicht nur eine weitere Notiz an.",
+        "Wenn das Netz weg ist, stapeln sich Fehler und es sieht aus, als w?re der Dienst kaputt. Trenne zuerst \"kein Internet\" von \"ein Fehler im Programm\", bevor du etwas anfasst.",
+        "Erst das Ergebnis, dann die Daten, und die letzte Zeile geh?rt genau einem klaren n?chsten Schritt."
       ]
     },
     "ru": {
-      "summary": "Сегодня нового выпуска нет - версия по-прежнему 1.6.8. [Исправлено] (1) Самопроверка при запуске ошибалась: первые секунды, когда новый процесс ещё не готов, она считала его «зависшим», закрывала и запускала заново - из-за этого запуск казался дольше. Теперь решение принимается, только когда он действительно готов. (2) Нашлась настоящая причина «через какое-то время становится медленно, приходится перезапускать каждый час-два»: фоновый запрос только на чтение оставался открытым и не освобождался, держал старое представление файла данных, поэтому очистка никогда не завершалась, а файл только рос. Теперь он закрывается сразу после использования. [Улучшено] Каждая задача по расписанию теперь оставляет запись о запуске: когда выполнялась, успешно или нет, к какой категории относится сбой. Сначала смотрите запись, потом делайте выводы. [Чему мы научились] Из нашей библиотеки опыта: (1) задача по расписанию, которая много раз подряд падает, автоматически отключается - поэтому «никаких предупреждений» не значит «всё в порядке»: сначала проверьте, что задача ещё включена; (2) если одна и та же проблема возникает второй раз, сначала спросите, какая существующая проверка должна была её поймать и почему не поймала, и почините эту проверку, а не заводите ещё одну заметку; (3) сначала вывод, потом данные, а последняя строка - ровно один понятный следующий шаг.",
+      "summary": "Сегодня нового выпуска нет - версия по-прежнему 1.6.8. [Исправлено] Причина двух проблем установлена и решение принято, но исправление ЕЩЁ НЕ выпущено: (1) «через какое-то время становится медленно, приходится перезапускать каждый час-два» - фоновый запрос только на чтение остаётся открытым и не освобождается, держит старое представление файла данных, поэтому очистка никогда не завершается, а файл только растёт (на тестовой машине замерено 155 МБ); (2) самопроверка при запуске слишком торопится: новый экземпляр, который ещё готовится в первые секунды, считается зависшим и закрывается. Оба пункта включены в следующий выпуск и будут объявлены снова при выходе. [Улучшено] Каждая задача по расписанию теперь оставляет запись о запуске: когда выполнялась, успешно или нет, к какой категории относится сбой. Сначала смотрите запись, потом делайте выводы. [Чему мы научились] Из нашей библиотеки опыта: (1) «исправлено» требует доказательств со стороны выполнения: изменился ли файл, заменён ли процесс, работает ли у пользователя? Если чего-то из трёх нет, можно сказать только «найдено, ждёт выпуска»; (2) если та же проблема возникла второй раз, сначала спросите, какая существующая проверка должна была её поймать и почему не поймала; (3) если оповещения вдруг замолчали, сначала проверьте, что сами задачи-проверки ещё включены.",
       "skills": [
-        "Каждая задача по расписанию оставляет запись о запуске: когда выполнялась, успех или сбой, и к какой категории относится сбой. Сначала смотрите запись, потом делайте выводы.",
-        "Задача по расписанию, которая падает много раз подряд, отключается системой автоматически. Поэтому когда всё тихо и предупреждений нет, сначала проверьте, что эти проверки ещё включены, и только потом обсуждайте, есть ли сбой.",
-        "Решение при запуске теперь ждёт готовности, а не фиксированные секунды вслепую. Лучше решить чуть позже, чем убить экземпляр, который ещё запускается."
+        "Каждая задача по расписанию оставляет запись о запуске: когда выполнялась, успех или сбой, и к какой категории относится сбой. Сначала смотрите запись, а не полагайтесь на память.",
+        "Задача, которая падает снова и снова, отключается автоматически по достижении предела. Поэтому «целый день ни одного оповещения» не доказывает, что всё хорошо: сначала проверьте, что эти проверки ещё включены, и только потом ищите сбои.",
+        "Решение «завис ли запуск» теперь ждёт реальной готовности, а не фиксированные секунды вслепую. Экземпляр, который ещё запускается, нельзя принимать за сбой и закрывать."
       ],
       "bugs": [
-        "Неверная самопроверка при запуске: только что запущенный, ещё не готовый экземпляр считался сбойным и закрывался, затем запускался снова - заметный эффект: более долгий запуск. Теперь решение принимается только после реальной готовности.",
-        "«Через некоторое время становится медленно, и иногда нужен перезапуск»: фоновый запрос только на чтение оставался открытым и держал старое представление файла данных, поэтому очистка не завершалась и файл только рос. Теперь он закрывается сразу после завершения."
+        "«Через некоторое время становится медленно, и раз в час-два нужен перезапуск» - причина подтверждена: фоновый запрос только на чтение остаётся открытым и держит старое представление файла данных, поэтому очистка не может завершиться и файл только растёт (155 МБ на тестовой машине). Решение подтверждено: «закрывать сразу после запроса», ждёт выпуска.",
+        "Самопроверка при запуске слишком торопится: только что запущенный, ещё готовящийся экземпляр считается зависшим и закрывается, затем запускается снова - заметный эффект: более долгий запуск. Решение подтверждено: «решать только после реальной готовности», включено в следующий выпуск."
       ],
       "lessons": [
-        "Когда пропадает сеть, сбои накапливаются и кажется, что сломался сам сервис. Сначала разделите «нет интернета» и «ошибка в программе», потом что-то трогайте.",
-        "Если один и тот же тип ошибки повторяется за короткое время, проверьте, не одна ли это причина в одном промежутке, вместо того чтобы чинить это как много разных проблем.",
+        "«Исправлено» требует доказательств со стороны выполнения: изменился ли файл, заменён ли процесс, работает ли у пользователя? Если чего-то из трёх нет, можно сказать только «найдено, ждёт выпуска», а не «исправлено».",
         "Строка вроде «ошибка модели» в журнале иногда только внешняя маска; настоящая поломка на слой ниже, в чтении и записи. Посмотрите на слой ниже, прежде чем делать вывод.",
         "Тишина в оповещениях не доказывает, что всё хорошо: многие системы сами отключают проверку после определённого числа сбоев. «Никто не кричит» и «всё нормально» - разные вещи.",
         "Если та же проблема возникла второй раз, сначала спросите, какая существующая проверка должна была её поймать и почему не поймала, и усильте эту проверку, а не просто заведите ещё одну заметку.",
+        "Когда пропадает сеть, сбои накапливаются и кажется, что сломался сам сервис. Сначала разделите «нет интернета» и «ошибка в программе», потом что-то трогайте.",
         "Сначала вывод, потом данные, а последняя строка - ровно один понятный следующий шаг."
       ]
     },
     "pt": {
-      "summary": "Hoje não há versão nova - continua 1.6.8. [Corrigido] (1) A autoverificação na inicialização julgava errado: nos primeiros segundos, quando o novo processo ainda não está pronto, ele era tratado como \"travado\", encerrado e iniciado de novo - a inicialização parecia mais lenta. Agora só decide quando está realmente pronto. (2) Achamos a causa real de \"fica lento depois de um tempo e precisa reiniciar a cada hora ou duas\": uma consulta somente leitura em segundo plano ficava aberta sem liberar, segurando uma visão antiga do arquivo de dados, então a limpeza nunca terminava e o arquivo só crescia. Agora ela fecha assim que termina. [Melhorado] Cada tarefa agendada deixa um registro de execução: quando rodou, se deu certo e em que categoria cai uma falha. Olhe o registro antes de concluir qualquer coisa. [O que aprendemos] Da nossa própria biblioteca de experiência: (1) uma tarefa agendada que falha muitas vezes seguidas é desativada automaticamente, então \"não chega nenhum alerta\" não significa \"está tudo bem\": primeiro confirme que a tarefa continua ativa; (2) quando o mesmo problema aparece pela segunda vez, pergunte qual verificação existente deveria tê-lo pegado e por que não pegou, e corrija essa verificação, em vez de anotar mais uma pendência; (3) informe primeiro a conclusão, depois os dados, e deixe a última linha para um único próximo passo claro.",
+      "summary": "Hoje n?o há vers?o nova - continua 1.6.8. [Corrigido] A causa de dois problemas está confirmada e a corre??o decidida, mas ainda N?O foi publicada: (1) \"fica lento depois de um tempo e precisa reiniciar a cada hora ou duas\": uma consulta somente leitura em segundo plano fica aberta e nunca libera, segurando uma vis?o antiga do arquivo de dados, ent?o a limpeza nunca termina e o arquivo só cresce (155 MB medidos na máquina de teste); (2) a autoverifica??o na inicializa??o é impaciente demais: uma instancia nova ainda se preparando nos primeiros segundos é tratada como travada e encerrada. As duas est?o na fila da próxima vers?o e ser?o anunciadas de novo quando saírem. [Melhorado] Cada tarefa agendada deixa um registro de execu??o: quando rodou, se deu certo e em que categoria cai uma falha. Olhe o registro antes de concluir. [O que aprendemos] Da nossa própria biblioteca de experiência: (1) \"está corrigido\" exige provas do lado da execu??o: o arquivo mudou, o processo foi trocado, funciona para o usuário? Se faltar uma das três, só se pode dizer \"localizado, aguardando publica??o\"; (2) quando o mesmo problema aparece pela segunda vez, pergunte primeiro qual verifica??o existente deveria tê-lo pegado e por que n?o pegou; (3) quando os alertas ficam silenciosos de repente, primeiro confirme que as tarefas de verifica??o continuam ativas.",
       "skills": [
-        "Cada tarefa agendada deixa um registro de execução: quando rodou, sucesso ou falha, e em que categoria a falha cai. Olhe o registro antes de concluir qualquer coisa.",
-        "Uma tarefa agendada que falha várias vezes seguidas é desativada automaticamente pelo sistema. Então, quando está tudo silencioso e nenhum alerta chega, primeiro confirme que essas verificações continuam ativas, e só depois fale se há algo errado.",
-        "A decisão na inicialização agora espera ficar pronto em vez de esperar às cegas alguns segundos fixos. Melhor decidir um pouco mais tarde do que matar uma instância que ainda está iniciando."
+        "Cada tarefa agendada deixa um registro de execu??o: quando rodou, sucesso ou falha, e em que categoria a falha cai. Olhe o registro antes de concluir qualquer coisa, em vez de confiar na memória.",
+        "Uma tarefa que falha várias vezes seguidas é desativada automaticamente ao atingir o limite. Ent?o \"um dia inteiro sem nenhum alerta\" n?o prova que está tudo bem: primeiro confirme que essas verifica??es continuam ativas, depois procure problemas.",
+        "A decis?o de \"travou na inicializa??o?\" agora espera o programa ficar realmente pronto, em vez de esperar às cegas alguns segundos fixos. Uma instancia que ainda está iniciando n?o pode ser confundida com falha e encerrada."
       ],
       "bugs": [
-        "Autoverificação de inicialização mal calibrada: uma instância recém-iniciada, ainda não pronta, era tratada como defeituosa e encerrada, e o sistema iniciava de novo - o efeito visível era uma inicialização mais lenta. Agora a decisão só acontece quando ela está realmente pronta.",
-        "\"Fica lento depois de um tempo e de vez em quando precisa reiniciar\": uma consulta somente leitura em segundo plano ficava aberta e segurava uma visão antiga do arquivo de dados, então a limpeza não conseguia terminar e o arquivo só crescia. Agora ela fecha assim que termina."
+        "\"Fica lento depois de um tempo e precisa reiniciar a cada hora ou duas\" - causa confirmada: uma consulta somente leitura em segundo plano fica aberta e nunca libera, segurando uma vis?o antiga do arquivo de dados, ent?o a limpeza nunca termina e o arquivo só cresce (155 MB na máquina de teste). A corre??o está confirmada como \"fechar assim que terminar\" e aguarda publica??o.",
+        "A autoverifica??o na inicializa??o é impaciente demais: uma instancia recém-iniciada, ainda se preparando nos primeiros segundos, é tratada como travada e encerrada, depois iniciada de novo - o efeito visível é uma inicializa??o mais lenta. A corre??o está confirmada como \"decidir só quando estiver realmente pronta\" e vai na próxima vers?o."
       ],
       "lessons": [
-        "Quando a rede cai, as falhas se acumulam e parece que o serviço quebrou. Separe \"sem internet\" de \"erro no programa\" antes de mexer em qualquer coisa.",
-        "Quando o mesmo tipo de erro se repete em pouco tempo, verifique se é a mesma causa na mesma faixa de horário, em vez de tratar como vários problemas separados.",
-        "Uma linha como \"erro de modelo\" no log às vezes é só a última máscara; o defeito real está uma camada abaixo, nas leituras e gravações. Olhe uma camada abaixo antes de concluir.",
-        "Alertas que param não provam que está tudo bem - muitos sistemas desligam sozinhos uma verificação após certo número de falhas. \"Ninguém grita\" e \"tudo normal\" são coisas diferentes.",
-        "Quando o mesmo problema aparece pela segunda vez, pergunte qual verificação existente deveria tê-lo pegado e por que não pegou, e reforce essa verificação - não apenas anote outra pendência.",
-        "Informe primeiro a conclusão, depois os dados, e deixe a última linha para um único próximo passo claro."
+        "\"Está corrigido\" exige provas do lado da execu??o: o arquivo mudou, o processo foi trocado, funciona para o usuário? Se faltar uma das três, você só pode dizer \"localizado, aguardando publica??o\", n?o \"corrigido\".",
+        "Uma linha como \"erro de modelo\" no log às vezes é só a última máscara; o defeito real está uma camada abaixo, nas leituras e grava??es. Olhe uma camada abaixo antes de concluir.",
+        "Alertas que param n?o provam que está tudo bem - muitos sistemas desligam sozinhos uma verifica??o após certo número de falhas. \"Ninguém grita\" e \"tudo normal\" s?o coisas diferentes.",
+        "Quando o mesmo problema aparece pela segunda vez, pergunte qual verifica??o existente deveria tê-lo pegado e por que n?o pegou, e reforce essa verifica??o - n?o apenas anote outra pendência.",
+        "Quando a rede cai, as falhas se acumulam e parece que o servi?o quebrou. Separe \"sem internet\" de \"erro no programa\" antes de mexer em qualquer coisa.",
+        "Informe primeiro a conclus?o, depois os dados, e deixe a última linha para um único próximo passo claro."
       ]
     },
     "ar": {
-      "summary": "لا يوجد إصدار جديد اليوم - النسخة ما زالت 1.6.8. [ما تم إصلاحه] (1) كان فحص الاستعادة الذاتية عند بدء التشغيل يخطئ: في الثواني الأولى بعد الإقلاع، قبل أن يكون البرنامج الجديد جاهزًا فعلًا، كان يُعتبر \"متعطلًا\" فيُغلق ثم يُعاد تشغيله، فيبدو الإقلاع أبطأ. الآن لا يُحكم عليه إلا بعد أن يصبح جاهزًا فعلًا. (2) وُجد السبب الحقيقي لـ\"يصبح بطيئًا بعد فترة ويحتاج إعادة تشغيل كل ساعة أو ساعتين\": استعلام للقراءة فقط في الخلفية كان يبقى مفتوحًا ولا يُحرَّر، فيمسك بصورة قديمة لملف البيانات، ولذلك لا تكتمل عملية التنظيف ولا يتوقف الملف عن الكبر. الآن يُغلق بمجرد الانتهاء. [ما تم تحسينه] كل مهمة مجدولة تترك الآن سجل تشغيل: متى عملت، وهل نجحت، وإلى أي تصنيف يعود الفشل. انظر إلى السجل أولًا ثم استنتج. [ما تعلمناه] من مكتبة خبرتنا: (1) المهمة المجدولة التي تفشل مرات متتالية كثيرة تُعطَّل تلقائيًا، لذا \"لا تصل أي تنبيهات\" لا يعني \"كل شيء سليم\": تأكد أولًا أن المهمة ما زالت مفعّلة؛ (2) عندما تتكرر المشكلة نفسها للمرة الثانية، اسأل أولًا أي فحص قائم كان يجب أن يلتقطها ولماذا لم يلتقطها، وأصلح ذلك الفحص، بدلًا من تدوين ملاحظة أخرى؛ (3) اذكر النتيجة أولًا ثم البيانات، واجعل السطر الأخير خطوة تالية واحدة واضحة.",
+      "summary": "لا يوجد إصدار جديد اليوم - يبقى الإصدار 1.6.8. [ما تم إصلاحه] تم تحديد سبب مشكلتين وتقرير الحل، لكن الإصلاح لم يُنشر بعد: (1) «يصبح بطيئًا بعد فترة ويحتاج إلى إعادة تشغيل كل ساعة أو ساعتين» - استعلام قراءة فقط في الخلفية يبقى مفتوحًا ولا يُحرَّر أبدًا، ويحتفظ بعرض قديم لملف البيانات، فلا تكتمل عملية التنظيف أبدًا ويكبر الملف فقط (قيس 155 ميغابايت على جهاز الاختبار)؛ (2) فحص الاستعادة الذاتية عند بدء التشغيل متسرّع: النسخة الجديدة التي ما زالت تُجهَّز في ثوانيها الأولى تُعتبر متوقفة وتُغلق. كلاهما مدرج في الإصدار القادم وسيُعلن عنه مجددًا عند صدوره. [ما تم تحسينه] كل مهمة مجدولة تترك الآن سجل تنفيذ: متى عملت، وهل نجحت، وإلى أي فئة ينتمي الفشل. انظر إلى السجل قبل استنتاج أي شيء. [ما تعلمناه] من مكتبة خبرتنا الداخلية: (1) عبارة «تم الإصلاح» تحتاج إلى دليل من جهة التنفيذ: هل تغيّر الملف، هل استُبدلت العملية، هل يعمل عند المستخدم؟ إن غاب أحد الثلاثة فلا يصح إلا قول «تم التحديد، في انتظار النشر»؛ (2) إذا ظهرت المشكلة نفسها مرة ثانية، اسأل أولًا أي فحص قائم كان يجب أن يلتقطها ولماذا لم يلتقطها؛ (3) إذا صمتت التنبيهات فجأة، فتأكد أولًا أن مهام الفحص نفسها ما زالت مفعّلة.",
       "skills": [
-        "كل مهمة مجدولة تترك سجل تشغيل: متى عملت، نجاح أو فشل، وإلى أي تصنيف يعود الفشل. انظر إلى السجل قبل أن تستنتج أي شيء.",
-        "المهمة المجدولة التي تفشل مرارًا تُعطِّلها الأنظمة تلقائيًا بعد حد معين. لذلك عندما يسود الهدوء ولا يصل أي تنبيه، تأكد أولًا أن مهام الفحص هذه ما زالت مفعّلة، ثم تحدث عن وجود خلل من عدمه.",
-        "صار الحكم عند بدء التشغيل ينتظر الجهوزية بدلًا من انتظار عدد ثابت من الثواني على العمياء. الأفضل أن تحكم بعد قليل على أن تقتل نسخة لا تزال تُقلع."
+        "كل مهمة مجدولة تترك سجل تنفيذ: متى عملت، نجاح أم فشل، وإلى أي فئة ينتمي الفشل. انظر إلى السجل قبل استنتاج أي شيء بدل الاعتماد على الذاكرة.",
+        "المهمة التي تفشل مرارًا تُعطَّل تلقائيًا عند بلوغ الحد. لذا فإن «يومًا كاملًا دون أي تنبيه» ليس دليلًا على السلامة: تأكد أولًا أن مهام الفحص ما زالت مفعّلة، ثم ابحث عن أي خلل.",
+        "قرار «هل توقف بدء التشغيل؟» صار ينتظر جاهزية البرنامج الحقيقية بدل انتظار عدد ثابت من الثواني بشكل أعمى. لا يجوز اعتبار نسخة ما زالت تبدأ عطلًا وإغلاقها."
       ],
       "bugs": [
-        "خطأ في فحص الاستعادة عند بدء التشغيل: نسخة بدأت للتو ولم تكن جاهزة بعد اعتُبرت معطلة فأُغلقت ثم أُعيد تشغيلها، والأثر الظاهر هو إقلاع أبطأ قليلًا. الآن لا يُحكم عليها إلا بعد أن تصبح جاهزة فعلًا.",
-        "\"يصبح بطيئًا بعد فترة ويحتاج إعادة تشغيل من حين لآخر\": استعلام للقراءة فقط في الخلفية بقي مفتوحًا وكان يمسك بصورة قديمة لملف البيانات، فلم تكن عملية التنظيف تكتمل وكان الملف يكبر فقط. الآن يُغلق فور انتهائه."
+        "«يصبح بطيئًا بعد فترة ويحتاج إعادة تشغيل كل ساعة أو ساعتين» - السبب مؤكد: استعلام قراءة فقط في الخلفية يبقى مفتوحًا ويحتفظ بعرض قديم لملف البيانات، فلا تنتهي عملية التنظيف أبدًا ويكبر الملف فقط (155 ميغابايت على جهاز الاختبار). الحل مؤكد: «إغلاقه فور انتهاء الاستعلام»، في انتظار النشر.",
+        "فحص الاستعادة الذاتية عند بدء التشغيل متسرّع: نسخة بدأت للتو وما زالت تُجهَّز في ثوانيها الأولى تُعتبر متوقفة وتُنهى، ثم تُشغَّل مرة أخرى - والأثر الظاهر هو بدء أبطأ. الحل مؤكد: «الحكم فقط بعد الجاهزية الحقيقية»، مدرج في الإصدار القادم."
       ],
       "lessons": [
-        "عندما تنقطع الشبكة تتراكم الأعطال ويبدو الأمر كأن الخدمة نفسها تعطلت. افصل أولًا بين \"لا يوجد إنترنت\" و\"خطأ في البرنامج\" قبل أن تلمس شيئًا.",
-        "عندما يتكرر النوع نفسه من الخطأ في وقت قصير، تحقق أولًا مما إذا كان السبب نفسه في الفترة نفسها، بدلًا من معالجته كعدة مشكلات منفصلة.",
-        "عبارة مثل \"خطأ في النموذج\" في السجل قد تكون أحيانًا آخر قناع فقط؛ العطل الحقيقي في طبقة أعمق، في القراءة والكتابة. انزل طبقة واحدة قبل أن تستنتج.",
-        "توقف التنبيهات ليس دليلًا على أن كل شيء بخير - كثير من الأنظمة تُعطِّل الفحص تلقائيًا بعد عدد معين من الأعطال. \"لا أحد يصرخ\" و\"كل شيء طبيعي\" أمران مختلفان.",
-        "عندما تتكرر المشكلة نفسها للمرة الثانية، اسأل أولًا أي فحص قائم كان يجب أن يلتقطها ولماذا لم يلتقطها، ثم قوِّ ذلك الفحص - لا تكتفِ بتدوين ملاحظة أخرى.",
-        "اذكر النتيجة أولًا ثم البيانات، واجعل السطر الأخير خطوة تالية واحدة واضحة."
+        "عبارة «تم الإصلاح» تحتاج إلى دليل من جهة التنفيذ: هل تغيّر الملف، هل استُبدلت العملية، هل يعمل عند المستخدم؟ إن غاب أحد الثلاثة فلا يصح إلا قول «تم التحديد، في انتظار النشر» وليس «تم الإصلاح».",
+        "سطر مثل «خطأ في النموذج» في السجل قد يكون أحيانًا القناع الأخير فقط؛ والخلل الحقيقي في طبقة أعمق، في القراءة والكتابة. انظر طبقة أعمق قبل الحكم.",
+        "صمت التنبيهات ليس دليلًا على أن كل شيء بخير - كثير من الأنظمة يوقف الفحص تلقائيًا بعد عدد معين من حالات الفشل. «لا أحد يصرخ» و«كل شيء طبيعي» أمران مختلفان.",
+        "إذا ظهرت المشكلة نفسها مرة ثانية، اسأل أولًا أي فحص قائم كان يجب أن يلتقطها ولماذا لم يلتقطها، ثم عزّز ذلك الفحص - ولا تكتفِ بإضافة ملاحظة أخرى.",
+        "عندما تنقطع الشبكة تتراكم حالات الفشل وتبدو الخدمة نفسها معطلة. افصل أولًا بين «لا يوجد إنترنت» و«خطأ في البرنامج» قبل أن تلمس أي شيء.",
+        "قدّم الاستنتاج أولًا، ثم البيانات، واجعل السطر الأخير خطوة تالية واحدة واضحة فقط."
       ]
     }
   }
