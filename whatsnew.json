@@ -1,185 +1,175 @@
 {
   "ver": "1.6.8",
-  "date": "2026-12-02",
-  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】把「对外内容上线前先过一道检查」从靠人记得的步骤，改成发布流程里的固定环节：不合格的内容自己就发不出去。【优化/新增了什么】夜里的数据整理会整表重写，同一时段别的活儿会被拖慢——这次把代价量清楚了，已经排进下一版要修的单子。【自我学习到了什么】学自内部经验库：①检查规则写着却没人调用，等于没写；②发布前逐条核对、发布后再打开页面亲眼看一遍，两步缺一不算做完；③读到坏数据就当成空、再照原样写回去，会悄悄把原内容覆盖掉——读失败要么停下，要么退回备份。",
+  "date": "2026-12-04",
+  "summary": "今天没有新版本发布，版本仍是 1.6.8。【修了什么】开机时的自我恢复逻辑会误判：新程序刚起来、还没就绪的那十几秒就被当成「卡住了」结束掉，再重新拉起一次，用户感觉开机要多等一会儿——现在改成等它真正就绪再判定。【优化/新增了什么】每个自动任务都留一份运行回执：什么时候跑的、成没成、失败归到哪一类，查问题时先看回执再下结论。【自我学习到了什么】学自内部经验库：①汇报先给结论再给数据，最后一行只放一个明确的下一步；②接手新流程先把验收清单逐条跑完再说「已接手」；③断网时失败会成倍堆叠，看着像服务坏了——先分清是上不了网，还是程序有错。",
   "sections": {
     "skills": [
-      "把「发布前核对清单 → 照单发布 → 发布后打开页面复验」固定成三步；哪一步拿不出证据，这一轮就不算完成。",
-      "同一类毛病第二次出现时，不再一个个补洞，而是把检查规则升一级，让它下次自己拦得住。"
+      "给每个自动任务建立运行回执：什么时候跑、成功还是失败、失败原因归到哪一类。查问题先看回执，再下结论。",
+      "开机阶段的判定改成「等就绪再判断」，不再靠固定十几秒硬等；宁可晚一点判定，也不把正在启动的实例误杀。"
     ],
     "bugs": [
-      "对外内容上线前的检查，以前靠人记得手动跑一遍；现在直接装在发布环节里，不合格的内容当场被拦下，根本发不出去。"
+      "开机自我恢复误判：新实例刚启动、还没准备就绪时被判成异常并被结束，系统随后又拉起一次，表现就是开机慢一截。现在把判定时机挪到真正就绪之后。"
     ],
     "lessons": [
-      "检查规则写好了却没人调用，等于没写——规则要住在真正执行的那条路上，而不是等谁想起来再跑。",
-      "整理或清理数据之前，先列一份「打算删什么」的清单；别人创建的、旧版本的、还能当回滚点的，一律留着。",
-      "读到坏数据就当成空的、再照原样写回去，会把原来的内容悄悄覆盖掉；读失败要么停下，要么退回备份。",
-      "同一个问题出现第二次，就该把检查规则升级，而不是再补一个洞；第三次还出现，说明路子本身要换。",
-      "「做完了」要有能重复的证据：改之前是坏的、改之后是好的，并且站在用户视角真跑一次。",
-      "文件改过不等于已经生效；确认它真的跑在正确的路径上，才算交付。"
+      "断网的时候，失败会成倍堆叠，看起来像服务本身坏了。先分清是「上不了网」还是「程序有错」，再动手。",
+      "同一类报错短时间反复出现，先查是不是同一时间段、同一个原因造成的，别当成很多个问题分别去修。",
+      "日志里「模型出错」这类提示有时只是最后一道遮罩，真正的错在更深一层的读写上；往下翻一层再下结论。",
+      "汇报先给结论、再给数据，最后一行只放一个明确的下一步动作。",
+      "接手任何一条新流程，先把它自己的验收清单逐条跑完，再说「已接手」——不靠「我看了文档」。"
     ]
   },
   "i18n": {
     "en": {
-      "summary": "No new version today — it stays 1.6.8. [Fixed] The pre-publish content check used to be something a person had to remember to run; it now lives inside the publishing path itself, so content that fails the check simply never goes out. [Improved] The nightly data cleanup rewrites whole tables, which slows down other work in the same window — we measured the cost this time and put it on the list for the next release. [What we learned] From our own experience library: (1) a check that exists but is never called is the same as no check; (2) go through the checklist before publishing, then open the page and look with your own eyes afterwards — skip either step and it is not done; (3) treating unreadable data as empty and writing it back silently overwrites what was there — when a read fails, stop or fall back to a backup.",
+      "summary": "No new version today — it stays 1.6.8. [Fixed] The self-recovery logic at startup was getting it wrong: a new process that had only just started and was not ready yet got treated as \"stuck\" and terminated, then started again, so startup felt slower. It now waits until the process is really ready before judging. [Improved] Every scheduled task now leaves a run receipt: when it ran, whether it succeeded, and which bucket the failure belongs to. Look at the receipt first, then draw conclusions. [What we learned] From our own experience library: (1) report the conclusion first, then the data, and put exactly one clear next step in the last line; (2) when taking over a new process, run its own acceptance checklist item by item before saying it is taken over; (3) when the network is down, failures pile up and look like the service broke — first separate \"cannot reach the internet\" from \"the program has a bug\".",
       "skills": [
-        "Turned it into three fixed steps: check the list, publish from the list, then open the page and verify. If any step has no evidence, this round is not finished.",
-        "When the same kind of mistake shows up twice, stop patching single holes and raise the check rule a level so it catches the next one by itself."
+        "Every scheduled task now keeps a run receipt: when it ran, success or failure, and which category the failure falls into. Check the receipt before concluding anything.",
+        "The startup judgement now waits for readiness instead of a fixed dozen seconds of blind waiting. Better to judge a little later than to kill an instance that is still starting."
       ],
       "bugs": [
-        "The pre-publish content check used to depend on someone remembering to run it by hand. It is now built into the publishing step: content that fails is blocked on the spot and never goes out."
+        "Startup self-recovery misjudged: a new instance that had just launched and was not ready yet was treated as faulty and terminated, then the system launched it again — the visible effect was a slower startup. The judgement now happens only after it is truly ready."
       ],
       "lessons": [
-        "A rule that exists but is never called is the same as no rule. It has to live on the path that actually runs, not wait for someone to remember it.",
-        "Before reorganising or cleaning data, write down what you plan to delete. Files created by others, older versions, and anything that could serve as a rollback point stay.",
-        "Treating unreadable data as empty and writing it back silently overwrites the original content. When a read fails, either stop or fall back to a backup.",
-        "When the same problem appears twice, upgrade the check rule instead of patching another hole. If it appears a third time, the approach itself needs replacing.",
-        "\"Done\" needs repeatable evidence: broken before, good after, and actually run once from the user's side.",
-        "A changed file is not the same as a change that took effect. Confirm it really runs on the right path before calling it delivered."
+        "When the network is down, failures pile up and look like the service itself is broken. Separate \"no internet\" from \"a bug in the program\" before touching anything.",
+        "When the same kind of error repeats within a short window, check whether it is the same cause in the same time span, instead of fixing it as many separate problems.",
+        "A line like \"model error\" in the log is sometimes only the outermost mask; the real fault sits one layer deeper, in storage reads and writes. Look one layer down before concluding.",
+        "Report the conclusion first, then the data, and keep the last line to exactly one clear next action.",
+        "When taking over any new process, run its own acceptance checklist item by item first, then say it is taken over — not \"I read the docs\"."
       ]
     },
     "ja": {
-      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】公開前の内容チェックは、以前は「誰かが思い出して実行する」手順でしたが、いまは公開処理そのものに組み込みました。チェックに通らない内容はそのまま出ません。【改善】夜間のデータ整理はテーブル全体を書き換えるため、同じ時間帯の他の作業が遅くなります。今回はそのコストを数字で押さえ、次のリリースの修正リストに入れました。【自分から学んだこと】自社の経験ライブラリより：①ルールは書いてあっても呼ばれなければ、書いていないのと同じ。②公開前にチェックリストを一つずつ確認し、公開後にページを開いて自分の目で確かめる。どちらかが欠けたら未完了。③読めないデータを空として扱い、そのまま書き戻すと元の内容を静かに上書きしてしまう。読み取りに失敗したら止まるか、バックアップに戻す。",
+      "summary": "本日は新バージョンのリリースなし。バージョンは 1.6.8 のままです。【修正】起動時の自己復旧の判定が誤っていました。新しいプロセスが起動したばかりでまだ準備できていない十数秒を「固まった」とみなして終了させ、もう一度起動し直していたため、起動が遅く感じられていました。いまは本当に準備できてから判定します。【改善】各定時タスクが実行記録を残すようになりました。いつ実行したか、成功か失敗か、失敗ならどの分類か。調べるときはまず記録を見てから結論を出します。【自分から学んだこと】自社の経験ライブラリより：①報告は結論を先に、次にデータ、最終行は明確な次の一手を一つだけ。②新しい流れを引き継ぐときは、その受入チェックリストを一つずつ実行してから「引き継いだ」と言う。③ネットワークが切れると失敗が積み上がり、サービスが壊れたように見える。まず「ネットにつながらない」のか「プログラムの不具合」なのかを切り分ける。",
       "skills": [
-        "「公開前のチェックリスト確認 → リストどおりに公開 → 公開後にページを開いて再確認」の三段階を固定した。証拠が出せない段階があれば、その回は完了としない。",
-        "同じ種類の不具合が二度目に出たら、穴を一つずつ塞ぐのをやめ、チェックのルール自体を一段上げて次は自分で止められるようにする。"
+        "各定時タスクに実行記録を持たせました。いつ実行したか、成功か失敗か、失敗の分類は何か。調べるときは記録を先に見て、それから結論を出します。",
+        "起動時の判定を「準備完了を待ってから判断」に変更しました。十数秒の固定待ちはやめました。判定が少し遅れても、起動中のプロセスを誤って止めないほうがよいと判断しました。"
       ],
       "bugs": [
-        "公開前の内容チェックは、以前は人が思い出して手で実行するものでした。いまは公開処理に組み込まれ、不合格の内容はその場で止められ、外に出ません。"
+        "起動時の自己復旧の誤判定：起動したばかりで準備できていないプロセスを異常とみなして終了させ、そのあと再度起動していました。見た目には起動が遅くなります。判定のタイミングを、本当に準備できた後へ移しました。"
       ],
       "lessons": [
-        "ルールは書いてあっても呼ばれなければ、書いていないのと同じ。実際に動く経路の中に置くべきで、誰かが思い出すのを待ってはいけない。",
-        "データを整理・削除する前に「何を消すか」のリストを作る。他人が作ったもの、旧バージョン、ロールバックポイントになるものは残す。",
-        "読めないデータを空として扱い、そのまま書き戻すと元の内容を静かに上書きする。読み取りに失敗したら止まるか、バックアップに戻す。",
-        "同じ問題が二度目なら、穴を塞ぐのではなくチェックのルールを上げる。三度目ならやり方そのものを変える。",
-        "「完了」には再現できる証拠が要る。変更前は壊れていて、変更後は直っている。しかもユーザーの立場で一度実際に動かす。",
-        "ファイルを直したことは、反映されたことではない。正しい経路で動いていると確認して初めて納品になる。"
+        "ネットワークが切れているときは失敗が積み上がり、サービス自体が壊れたように見えます。まず「ネットにつながらない」のか「プログラムの不具合」なのかを切り分けてから動きます。",
+        "同じ種類のエラーが短時間に繰り返すときは、同じ時間帯の同じ原因ではないかを先に確認します。たくさんの別々の問題として直さないこと。",
+        "ログの「モデルのエラー」という表示は最後の上塗りにすぎないことがあります。本当の原因はさらに下の読み書きの層にあるので、一段下まで見てから結論を出します。",
+        "報告は結論を先に、次にデータ、最終行は明確な次の一手を一つだけにします。",
+        "新しい流れを引き継ぐときは、その受入チェックリストを一つずつ実行してから「引き継いだ」と言います。「資料を読みました」では済ませません。"
       ]
     },
     "ko": {
-      "summary": "오늘은 새 버전이 나오지 않았고 버전은 1.6.8 그대로입니다. [수정] 공개 전 내용 점검은 예전에는 누군가 기억해서 직접 돌려야 하는 단계였는데, 이제는 공개 처리 과정 자체에 들어갔습니다. 점검을 통과하지 못한 내용은 그 자리에서 막혀 나가지 않습니다. [개선] 야간 데이터 정리는 테이블 전체를 다시 쓰기 때문에 같은 시간대의 다른 작업이 느려집니다. 이번에 그 비용을 숫자로 확인했고 다음 버전 수정 목록에 넣었습니다. [배운 것] 자체 경험 라이브러리에서: ① 규칙은 적혀 있어도 호출되지 않으면 없는 것과 같습니다. ② 공개 전에 목록을 하나씩 확인하고, 공개 후에 페이지를 열어 직접 눈으로 확인합니다. 둘 중 하나가 빠지면 끝난 것이 아닙니다. ③ 읽지 못한 데이터를 빈 값으로 보고 그대로 다시 쓰면 원래 내용을 조용히 덮어씁니다. 읽기에 실패하면 멈추거나 백업으로 되돌립니다.",
+      "summary": "오늘은 새 버전이 나오지 않았고 버전은 1.6.8 그대로입니다. [수정] 시작할 때의 자동 복구 판단이 틀렸습니다. 새 프로세스가 막 뜨고 아직 준비되지 않은 십여 초를 ‘멈췄다’고 보고 종료한 뒤 다시 띄웠기 때문에 시작이 느리게 느껴졌습니다. 이제는 정말 준비된 뒤에 판단합니다. [개선] 모든 정기 작업이 실행 기록을 남깁니다. 언제 돌았는지, 성공인지 실패인지, 실패라면 어느 분류인지. 문제를 볼 때는 기록을 먼저 보고 결론을 냅니다. [배운 것] 자체 경험 라이브러리에서: ① 보고는 결론을 먼저, 그다음 데이터, 마지막 줄에는 분명한 다음 행동 하나만. ② 새 흐름을 넘겨받을 때는 그 흐름의 인수 점검 목록을 하나씩 돌린 뒤 ‘넘겨받았다’고 말합니다. ③ 네트워크가 끊기면 실패가 겹겹이 쌓여 서비스가 고장 난 것처럼 보입니다. 먼저 ‘인터넷이 안 된다’와 ‘프로그램에 문제가 있다’를 나눠야 합니다.",
       "skills": [
-        "‘공개 전 목록 확인 → 목록대로 공개 → 공개 후 페이지 열어 재확인’ 세 단계로 고정했습니다. 증거를 낼 수 없는 단계가 있으면 그 회차는 완료가 아닙니다.",
-        "같은 종류의 문제가 두 번째 나오면 구멍을 하나씩 막지 않고 점검 규칙 자체를 한 단계 올려 다음에는 스스로 막게 합니다."
+        "모든 정기 작업에 실행 기록을 붙였습니다. 언제 돌았는지, 성공인지 실패인지, 실패의 분류는 무엇인지. 문제를 볼 때는 기록을 먼저 확인하고 결론을 냅니다.",
+        "시작 단계의 판단을 ‘준비될 때까지 기다린 뒤 판단’으로 바꿨습니다. 십여 초를 무작정 기다리는 방식은 없앴습니다. 판단이 조금 늦더라도 시작 중인 프로세스를 잘못 끝내지 않는 편이 낫습니다."
       ],
       "bugs": [
-        "공개 전 내용 점검은 예전에는 사람이 기억해서 손으로 돌려야 했습니다. 이제는 공개 단계에 붙어 있어, 기준에 못 미치는 내용은 그 자리에서 막히고 나가지 않습니다."
+        "시작 자동 복구의 오판: 막 뜬 프로세스가 아직 준비되지 않았는데 이상으로 판단해 종료했고, 그 뒤 다시 띄웠습니다. 눈에 보이는 증상은 시작이 느려지는 것이었습니다. 이제는 정말 준비된 뒤에만 판단합니다."
       ],
       "lessons": [
-        "규칙은 적혀 있어도 호출되지 않으면 없는 것과 같습니다. 실제로 실행되는 경로 안에 있어야 하고, 누군가 기억해 주기를 기다리면 안 됩니다.",
-        "데이터를 정리하거나 지우기 전에 ‘무엇을 지울지’ 목록을 먼저 만듭니다. 다른 사람이 만든 것, 이전 버전, 되돌림 지점이 될 수 있는 것은 남깁니다.",
-        "읽지 못한 데이터를 빈 값으로 보고 그대로 다시 쓰면 원래 내용을 조용히 덮어씁니다. 읽기에 실패하면 멈추거나 백업으로 되돌립니다.",
-        "같은 문제가 두 번째면 구멍을 막는 대신 점검 규칙을 올립니다. 세 번째라면 방식 자체를 바꿔야 합니다.",
-        "‘끝났다’에는 반복 가능한 증거가 필요합니다. 바꾸기 전에는 나빴고 바꾼 뒤에는 좋아졌으며, 사용자 입장에서 한 번 실제로 돌려 봐야 합니다.",
-        "파일을 고친 것과 반영된 것은 다릅니다. 올바른 경로에서 실제로 도는지 확인해야 전달이 끝납니다."
+        "네트워크가 끊긴 때는 실패가 겹겹이 쌓여 서비스 자체가 고장 난 것처럼 보입니다. 먼저 ‘인터넷이 안 된다’와 ‘프로그램에 문제가 있다’를 나눈 뒤에 손을 댑니다.",
+        "같은 종류의 오류가 짧은 시간에 반복되면, 같은 시간대의 같은 원인인지 먼저 확인합니다. 여러 개의 다른 문제로 나눠 고치지 않습니다.",
+        "로그의 ‘모델 오류’ 같은 문구는 마지막 겉포장일 때가 있습니다. 진짜 원인은 더 아래의 읽기·쓰기 층에 있으니 한 층 내려가 보고 결론을 냅니다.",
+        "보고는 결론을 먼저, 그다음 데이터, 마지막 줄에는 분명한 다음 행동 하나만 둡니다.",
+        "새 흐름을 넘겨받을 때는 그 인수 점검 목록을 하나씩 돌린 뒤 ‘넘겨받았다’고 말합니다. ‘문서를 읽었다’로 끝내지 않습니다."
       ]
     },
     "es": {
-      "summary": "Hoy no hay versión nueva: sigue siendo la 1.6.8. [Corregido] La revisión de contenido antes de publicar era algo que alguien tenía que recordar ejecutar; ahora vive dentro del propio proceso de publicación, así que lo que no pasa la revisión no llega a salir. [Mejorado] La limpieza nocturna de datos reescribe tablas completas y eso frena otros trabajos en la misma franja; esta vez medimos el coste y lo anotamos para la próxima versión. [Lo que aprendimos] De nuestra biblioteca de experiencia: (1) una regla que existe pero nunca se llama es igual que no tenerla; (2) repasa la lista antes de publicar y luego abre la página y míralo con tus propios ojos: si falta un paso, no está hecho; (3) tratar datos ilegibles como vacíos y volver a escribirlos sobrescribe en silencio lo que había; si una lectura falla, detente o vuelve a la copia de seguridad.",
+      "summary": "Hoy no hay versión nueva: sigue siendo la 1.6.8. [Corregido] La recuperación automática al arrancar se equivocaba: un proceso recién iniciado, que aún no estaba listo en esos primeros segundos, se daba por «colgado» y se cerraba para volver a arrancarlo, así que el arranque se sentía más lento. Ahora se espera a que esté realmente listo antes de decidir. [Mejorado] Cada tarea programada deja un registro de ejecución: cuándo corrió, si salió bien o mal y en qué categoría cae el fallo. Primero se mira el registro y luego se saca la conclusión. [Lo que aprendimos] De nuestra biblioteca de experiencia: (1) informa primero la conclusión, después los datos, y deja en la última línea un único paso siguiente bien claro; (2) al asumir un proceso nuevo, recorre su lista de aceptación punto por punto antes de decir que está asumido; (3) cuando se cae la red, los fallos se acumulan y parecen una avería del servicio: separa primero «no hay internet» de «el programa tiene un fallo».",
       "skills": [
-        "Lo fijamos en tres pasos: repasar la lista antes de publicar, publicar según la lista y abrir la página para verificarlo después. Si algún paso no tiene evidencia, esta ronda no está terminada.",
-        "Cuando el mismo tipo de fallo aparece dos veces, dejamos de tapar agujeros uno a uno y subimos un nivel la regla de comprobación para que la próxima vez se detenga sola."
+        "Cada tarea programada guarda ahora un registro de ejecución: cuándo corrió, si tuvo éxito o no y en qué categoría entra el fallo. Se consulta el registro antes de concluir nada.",
+        "La decisión al arrancar ahora espera a que esté listo en lugar de aguardar a ciegas una docena de segundos. Mejor decidir un poco más tarde que cerrar una instancia que todavía está arrancando."
       ],
       "bugs": [
-        "La revisión de contenido antes de publicar dependía de que alguien se acordara de ejecutarla a mano. Ahora está integrada en el paso de publicación: lo que no cumple se bloquea en el acto y no sale."
+        "Fallo de criterio en la recuperación al arrancar: una instancia recién lanzada, aún sin preparar, se consideraba defectuosa y se cerraba, y después el sistema la lanzaba otra vez; el efecto visible era un arranque más lento. Ahora solo se juzga cuando está realmente lista."
       ],
       "lessons": [
-        "Una regla que existe pero nunca se llama es igual que no tenerla: tiene que estar en el camino que de verdad se ejecuta, no esperando a que alguien se acuerde.",
-        "Antes de ordenar o limpiar datos, escribe qué piensas borrar. Lo creado por otros, las versiones antiguas y lo que pueda servir de punto de restauración se quedan.",
-        "Tratar datos ilegibles como vacíos y reescribirlos sobrescribe en silencio el contenido original. Si una lectura falla, detente o vuelve a la copia de seguridad.",
-        "Si el mismo problema aparece dos veces, sube el nivel de la regla de comprobación en vez de tapar otro agujero; si aparece una tercera, hay que cambiar el enfoque.",
-        "«Hecho» necesita pruebas repetibles: roto antes, bien después, y ejecutado una vez desde el punto de vista del usuario.",
-        "Un archivo modificado no es lo mismo que un cambio que ya funciona: confirma que corre en la ruta correcta antes de darlo por entregado."
+        "Cuando se cae la red, los fallos se acumulan y parecen una avería del propio servicio. Separa «no hay internet» de «hay un fallo en el programa» antes de tocar nada.",
+        "Si el mismo tipo de error se repite en poco tiempo, comprueba si es la misma causa en la misma franja, en vez de tratarlo como muchos problemas distintos.",
+        "Un aviso como «error del modelo» en el registro a veces es solo la capa más externa; el fallo real está una capa más abajo, en la lectura y escritura. Mira una capa más antes de concluir.",
+        "Informa primero la conclusión, después los datos, y deja la última línea para un único paso siguiente claro.",
+        "Al asumir cualquier proceso nuevo, recorre antes su lista de aceptación punto por punto y solo entonces di que está asumido; no basta con «he leído la documentación»."
       ]
     },
     "fr": {
-      "summary": "Pas de nouvelle version aujourd'hui : elle reste en 1.6.8. [Corrigé] Le contrôle du contenu avant publication était une étape que quelqu'un devait penser à lancer ; il fait maintenant partie du processus de publication lui-même, donc un contenu qui échoue au contrôle ne sort jamais. [Amélioré] Le nettoyage nocturne des données réécrit des tables entières, ce qui ralentit les autres traitements sur le même créneau : nous avons mesuré ce coût cette fois et l'avons inscrit pour la prochaine version. [Ce que nous avons appris] De notre bibliothèque d'expérience : (1) une règle qui existe mais n'est jamais appelée équivaut à aucune règle ; (2) passez la liste en revue avant de publier, puis ouvrez la page et vérifiez de vos yeux : s'il manque une étape, ce n'est pas terminé ; (3) considérer des données illisibles comme vides et les réécrire écrase silencieusement le contenu d'origine ; si une lecture échoue, arrêtez-vous ou revenez à la sauvegarde.",
+      "summary": "Pas de nouvelle version aujourd'hui : elle reste en 1.6.8. [Corrigé] La reprise automatique au démarrage se trompait : un processus tout juste lancé, pas encore prêt pendant ces premières secondes, était considéré comme « bloqué » puis arrêté et relancé, ce qui donnait l'impression d'un démarrage plus lent. Désormais on attend qu'il soit vraiment prêt avant de juger. [Amélioré] Chaque tâche planifiée laisse un reçu d'exécution : quand elle a tourné, si elle a réussi ou échoué, et dans quelle catégorie tombe l'échec. On regarde le reçu avant de conclure. [Ce que nous avons appris] De notre bibliothèque d'expérience : (1) annoncer d'abord la conclusion, puis les données, et réserver la dernière ligne à une seule action suivante bien claire ; (2) avant de reprendre un nouveau processus, dérouler sa liste de recette point par point, puis dire qu'il est repris ; (3) quand le réseau tombe, les échecs s'empilent et ressemblent à une panne du service : séparez d'abord « pas d'accès Internet » et « le programme a un défaut ».",
       "skills": [
-        "Nous en avons fait trois étapes fixes : vérifier la liste avant publication, publier selon la liste, puis ouvrir la page pour recontrôler. Si une étape n'a pas de preuve, ce tour n'est pas terminé.",
-        "Quand le même type d'erreur revient une deuxième fois, on arrête de boucher les trous un par un : on relève d'un cran la règle de contrôle pour qu'elle l'arrête d'elle-même la fois suivante."
+        "Chaque tâche planifiée tient maintenant un reçu d'exécution : quand elle a tourné, succès ou échec, et la catégorie de l'échec. On consulte le reçu avant de conclure quoi que ce soit.",
+        "Le jugement au démarrage attend désormais la disponibilité réelle au lieu d'une douzaine de secondes d'attente à l'aveugle. Mieux vaut juger un peu plus tard que tuer une instance encore en train de démarrer."
       ],
       "bugs": [
-        "Le contrôle du contenu avant publication dépendait de quelqu'un qui devait penser à le lancer à la main. Il est désormais intégré à l'étape de publication : un contenu non conforme est bloqué sur place et ne sort pas."
+        "Mauvais jugement de la reprise au démarrage : une instance tout juste lancée, pas encore prête, était considérée comme défaillante et arrêtée, puis le système la relançait ; l'effet visible était un démarrage plus lent. Le jugement n'intervient plus qu'une fois l'instance réellement prête."
       ],
       "lessons": [
-        "Une règle qui existe mais n'est jamais appelée équivaut à aucune règle : elle doit se trouver sur le chemin réellement exécuté, pas attendre qu'on se souvienne d'elle.",
-        "Avant de ranger ou de nettoyer des données, écrivez ce que vous comptez supprimer. Les fichiers créés par d'autres, les anciennes versions et tout ce qui peut servir de point de retour restent.",
-        "Considérer des données illisibles comme vides et les réécrire écrase silencieusement le contenu d'origine. Si une lecture échoue, arrêtez-vous ou revenez à la sauvegarde.",
-        "Si le même problème revient une deuxième fois, relevez le niveau de la règle de contrôle au lieu de boucher un autre trou ; à la troisième, c'est l'approche qu'il faut changer.",
-        "« Terminé » exige une preuve reproductible : cassé avant, bon après, et exécuté une fois du point de vue de l'utilisateur.",
-        "Un fichier modifié n'est pas un changement effectif : confirmez qu'il tourne bien sur le bon chemin avant de livrer."
+        "Quand le réseau tombe, les échecs s'empilent et ressemblent à une panne du service lui-même. Séparez « pas d'accès Internet » de « défaut dans le programme » avant de toucher à quoi que ce soit.",
+        "Si le même type d'erreur revient en peu de temps, vérifiez s'il s'agit de la même cause sur la même plage horaire, au lieu de le traiter comme plusieurs problèmes distincts.",
+        "Une mention comme « erreur du modèle » dans le journal n'est parfois que l'enveloppe la plus externe ; la vraie panne se situe une couche plus bas, dans la lecture et l'écriture. Regardez une couche plus bas avant de conclure.",
+        "Annoncer d'abord la conclusion, puis les données, et garder la dernière ligne pour une seule action suivante claire.",
+        "Avant de reprendre un nouveau processus, déroulez sa liste de recette point par point, et seulement ensuite dites qu'il est repris — pas « j'ai lu la documentation »."
       ]
     },
     "de": {
-      "summary": "Heute keine neue Version – sie bleibt bei 1.6.8. [Behoben] Die Inhaltsprüfung vor der Veröffentlichung war früher ein Schritt, an den sich jemand erinnern musste; jetzt steckt sie direkt im Veröffentlichungsweg, sodass nicht bestandene Inhalte gar nicht erst hinausgehen. [Verbessert] Die nächtliche Datenaufräumung schreibt ganze Tabellen neu und bremst dadurch andere Arbeit im selben Zeitfenster – diesmal haben wir die Kosten gemessen und für die nächste Version eingeplant. [Was wir gelernt haben] Aus unserer eigenen Erfahrungsbibliothek: (1) eine Regel, die existiert, aber nie aufgerufen wird, ist so gut wie keine Regel; (2) vor dem Veröffentlichen die Liste durchgehen, danach die Seite öffnen und mit eigenen Augen nachsehen – fehlt ein Schritt, ist es nicht fertig; (3) unlesbare Daten als leer zu behandeln und zurückzuschreiben überschreibt still den alten Inhalt; wenn ein Lesen scheitert, anhalten oder auf die Sicherung zurückgehen.",
+      "summary": "Heute keine neue Version – sie bleibt bei 1.6.8. [Behoben] Die automatische Wiederherstellung beim Start urteilte falsch: Ein gerade erst gestarteter Prozess, der in den ersten Sekunden noch nicht bereit war, galt als „hängend“, wurde beendet und erneut gestartet – der Start wirkte dadurch langsamer. Jetzt wird erst geurteilt, wenn er wirklich bereit ist. [Verbessert] Jede geplante Aufgabe hinterlässt jetzt einen Laufbeleg: wann sie lief, Erfolg oder Fehlschlag und in welche Kategorie der Fehler fällt. Erst den Beleg ansehen, dann Schlüsse ziehen. [Was wir gelernt haben] Aus unserer Erfahrungsbibliothek: (1) erst die Schlussfolgerung, dann die Daten, und in der letzten Zeile genau einen klaren nächsten Schritt; (2) bevor man einen neuen Ablauf übernimmt, seine Abnahmeliste Punkt für Punkt abarbeiten und erst dann sagen, dass er übernommen ist; (3) fällt das Netz aus, häufen sich Fehler und es sieht nach einem Defekt des Dienstes aus – erst „kein Internet“ von „Fehler im Programm“ trennen.",
       "skills": [
-        "Daraus wurden drei feste Schritte: Liste vor dem Veröffentlichen prüfen, nach der Liste veröffentlichen, danach die Seite öffnen und gegenprüfen. Fehlt für einen Schritt der Beleg, ist dieser Durchlauf nicht fertig.",
-        "Taucht dieselbe Art Fehler ein zweites Mal auf, hören wir auf, einzelne Löcher zu stopfen, und heben die Prüfregel eine Stufe an, damit sie das nächste Mal selbst stoppt."
+        "Jede geplante Aufgabe führt jetzt einen Laufbeleg: wann sie lief, Erfolg oder Fehlschlag und die Kategorie des Fehlers. Vor jeder Schlussfolgerung wird der Beleg geprüft.",
+        "Die Beurteilung beim Start wartet nun auf die Bereitschaft, statt eine feste Zahl von Sekunden blind zu warten. Lieber etwas später urteilen, als eine noch startende Instanz zu beenden."
       ],
       "bugs": [
-        "Die Inhaltsprüfung vor der Veröffentlichung hing davon ab, dass jemand daran dachte, sie von Hand zu starten. Jetzt ist sie in den Veröffentlichungsschritt eingebaut: Was nicht besteht, wird sofort blockiert und geht nicht hinaus."
+        "Fehlurteil bei der Wiederherstellung beim Start: Eine frisch gestartete, noch nicht bereite Instanz wurde als fehlerhaft gewertet und beendet, danach startete das System sie erneut – sichtbar wurde ein langsamerer Start. Geurteilt wird jetzt erst, wenn sie wirklich bereit ist."
       ],
       "lessons": [
-        "Eine Regel, die existiert, aber nie aufgerufen wird, ist so gut wie keine Regel. Sie muss auf dem Weg liegen, der wirklich ausgeführt wird, und nicht darauf warten, dass jemand an sie denkt.",
-        "Bevor Daten aufgeräumt oder gelöscht werden, eine Liste schreiben, was weg soll. Von anderen erstellte Dateien, ältere Versionen und alles, was als Rücksetzpunkt dienen kann, bleiben.",
-        "Unlesbare Daten als leer zu behandeln und zurückzuschreiben überschreibt still den ursprünglichen Inhalt. Wenn ein Lesen scheitert, anhalten oder auf die Sicherung zurückgehen.",
-        "Taucht dasselbe Problem ein zweites Mal auf, die Prüfregel anheben statt ein weiteres Loch zu stopfen; beim dritten Mal muss der Ansatz selbst geändert werden.",
-        "„Fertig“ braucht wiederholbare Belege: vorher kaputt, nachher gut, und einmal aus Nutzersicht wirklich ausgeführt.",
-        "Eine geänderte Datei ist noch keine wirksame Änderung: erst bestätigen, dass sie wirklich auf dem richtigen Weg läuft, dann ist es geliefert."
+        "Bei Netzausfall häufen sich Fehler und es sieht nach einem Defekt des Dienstes selbst aus. Erst „kein Internet“ von „Fehler im Programm“ trennen, dann handeln.",
+        "Tritt dieselbe Fehlerart in kurzer Zeit wiederholt auf, zuerst prüfen, ob es dieselbe Ursache im selben Zeitfenster ist, statt sie als viele einzelne Probleme zu behandeln.",
+        "Ein Hinweis wie „Modellfehler“ im Protokoll ist manchmal nur die äußerste Schicht; der echte Fehler liegt eine Ebene tiefer im Lesen und Schreiben. Erst eine Ebene tiefer nachsehen, dann urteilen.",
+        "Erst die Schlussfolgerung, dann die Daten, und die letzte Zeile bleibt für genau einen klaren nächsten Schritt.",
+        "Vor der Übernahme eines neuen Ablaufs seine Abnahmeliste Punkt für Punkt abarbeiten und erst dann sagen, dass er übernommen ist – nicht „ich habe die Doku gelesen“."
       ]
     },
     "ru": {
-      "summary": "Сегодня новой версии нет — остаётся 1.6.8. [Исправлено] Проверка контента перед публикацией раньше была шагом, о котором нужно было помнить; теперь она встроена в сам процесс публикации, поэтому непроверенный контент просто не выходит. [Улучшено] Ночная уборка данных перезаписывает таблицы целиком и замедляет другую работу в это же время — на этот раз мы измерили цену и внесли это в список на следующую версию. [Что мы поняли] Из нашей библиотеки опыта: (1) правило, которое есть, но никогда не вызывается, равно отсутствию правила; (2) перед публикацией пройдите по списку, а после — откройте страницу и посмотрите своими глазами; пропущен шаг — работа не закончена; (3) считать нечитаемые данные пустыми и записывать их обратно — значит тихо затереть прежнее содержимое; если чтение не удалось, остановитесь или откатитесь к резервной копии.",
+      "summary": "Сегодня новой версии нет — остаётся 1.6.8. [Исправлено] Автовосстановление при запуске судило неверно: только что запущенный процесс, который ещё не был готов в первые секунды, считался «зависшим», завершался и запускался заново — запуск казался медленнее. Теперь решение принимается только после реальной готовности. [Улучшено] Каждая задача по расписанию оставляет запись о запуске: когда работала, успех или сбой, и к какой категории относится сбой. Сначала смотрим запись, потом делаем выводы. [Что мы поняли] Из нашей библиотеки опыта: (1) сначала вывод, затем данные, а последняя строка — ровно один понятный следующий шаг; (2) прежде чем принять новый процесс, пройдите его приёмочный список пункт за пунктом и только потом говорите, что приняли; (3) при обрыве сети сбои накапливаются и выглядят как поломка сервиса — сначала отделите «нет интернета» от «ошибка в программе».",
       "skills": [
-        "Закрепили три шага: сверить список перед публикацией, опубликовать по списку, затем открыть страницу и проверить. Если для шага нет доказательства, круг не завершён.",
-        "Когда одна и та же ошибка появляется второй раз, мы перестаём латать отдельные дыры и поднимаем правило проверки на уровень выше, чтобы в следующий раз оно остановило само."
+        "У каждой задачи по расписанию теперь есть запись о запуске: когда работала, успех или сбой и категория сбоя. Перед любым выводом смотрим запись.",
+        "Решение при запуске теперь ждёт готовности, а не фиксированные десять-двадцать секунд вслепую. Лучше решить чуть позже, чем завершить экземпляр, который ещё запускается."
       ],
       "bugs": [
-        "Проверка контента перед публикацией раньше зависела от того, вспомнит ли кто-то запустить её вручную. Теперь она встроена в шаг публикации: не прошедшее проверку блокируется на месте и не выходит."
+        "Ошибочное суждение при автовосстановлении: только что запущенный, ещё не готовый экземпляр считался сбойным и завершался, после чего система запускала его снова — внешне это выглядело как более медленный запуск. Теперь решение принимается только после реальной готовности."
       ],
       "lessons": [
-        "Правило, которое есть, но никогда не вызывается, равно отсутствию правила: оно должно жить на том пути, который действительно исполняется, а не ждать, пока о нём вспомнят.",
-        "Прежде чем чистить или разбирать данные, составьте список того, что собираетесь удалить. Созданное другими, старые версии и всё, что может стать точкой отката, остаётся.",
-        "Считать нечитаемые данные пустыми и записывать обратно — значит тихо затереть исходное содержимое. Если чтение не удалось, остановитесь или откатитесь к резервной копии.",
-        "Если проблема повторяется второй раз, поднимайте правило проверки, а не латайте ещё одну дыру; на третий раз менять нужно сам подход.",
-        "«Готово» требует воспроизводимого доказательства: до правки было плохо, после — хорошо, и один раз реально прогнано с точки зрения пользователя.",
-        "Изменённый файл — ещё не действующее изменение: убедитесь, что он действительно работает на нужном пути, и только тогда это поставка."
+        "При обрыве сети сбои накапливаются и выглядят как поломка самого сервиса. Сначала отделите «нет интернета» от «ошибка в программе», и только потом действуйте.",
+        "Если одна и та же ошибка повторяется за короткое время, сначала проверьте, не одна ли это причина в одном интервале, а не множество разных проблем.",
+        "Строка вроде «ошибка модели» в журнале иногда лишь внешняя маска; настоящая ошибка на уровень ниже — в чтении и записи. Посмотрите на уровень ниже, прежде чем делать вывод.",
+        "Сначала вывод, затем данные, и последняя строка — ровно один понятный следующий шаг.",
+        "Прежде чем принять любой новый процесс, пройдите его приёмочный список пункт за пунктом и только потом говорите, что приняли, — не «я прочитал документацию»."
       ]
     },
     "pt": {
-      "summary": "Hoje não há versão nova: continua 1.6.8. [Corrigido] A verificação de conteúdo antes de publicar era um passo que alguém precisava lembrar de executar; agora ela está dentro do próprio fluxo de publicação, então o que não passa na verificação não chega a sair. [Melhorado] A limpeza noturna de dados reescreve tabelas inteiras e deixa mais lento o restante do trabalho na mesma janela — desta vez medimos o custo e colocámos na lista da próxima versão. [O que aprendemos] Da nossa biblioteca de experiência: (1) uma regra que existe mas nunca é chamada é o mesmo que não existir; (2) reveja a lista antes de publicar e, depois, abra a página e veja com os próprios olhos — faltando um passo, não está concluído; (3) tratar dados ilegíveis como vazios e gravá-los de volta sobrescreve em silêncio o que estava lá; se a leitura falhar, pare ou volte à cópia de segurança.",
+      "summary": "Hoje não há versão nova: continua 1.6.8. [Corrigido] A recuperação automática no arranque julgava mal: um processo acabado de arrancar, ainda não pronto nos primeiros segundos, era dado como «preso», encerrado e arrancado outra vez, pelo que o arranque parecia mais lento. Agora só se decide depois de estar realmente pronto. [Melhorado] Cada tarefa agendada deixa agora um registo de execução: quando correu, se teve sucesso ou falhou e em que categoria cai a falha. Primeiro vê-se o registo, depois se conclui. [O que aprendemos] Da nossa biblioteca de experiência: (1) primeiro a conclusão, depois os dados, e a última linha com um único passo seguinte bem claro; (2) antes de assumir um processo novo, percorrer a sua lista de aceitação ponto por ponto e só então dizer que está assumido; (3) quando a rede cai, as falhas acumulam-se e parecem uma avaria do serviço: separe primeiro «não há internet» de «o programa tem um erro».",
       "skills": [
-        "Fixámos em três passos: rever a lista antes de publicar, publicar conforme a lista e depois abrir a página para verificar. Se algum passo não tiver prova, esta ronda não está concluída.",
-        "Quando o mesmo tipo de falha aparece duas vezes, deixamos de tapar buracos um a um e subimos um nível a regra de verificação, para que da próxima vez ela pare sozinha."
+        "Cada tarefa agendada guarda agora um registo de execução: quando correu, sucesso ou falha e a categoria da falha. Consulta-se o registo antes de tirar qualquer conclusão.",
+        "A decisão no arranque passou a esperar pela disponibilidade em vez de aguardar às cegas uma dúzia de segundos. Mais vale decidir um pouco mais tarde do que encerrar uma instância que ainda está a arrancar."
       ],
       "bugs": [
-        "A verificação de conteúdo antes de publicar dependia de alguém se lembrar de a executar à mão. Agora está integrada no passo de publicação: o que não cumpre é bloqueado na hora e não sai."
+        "Julgamento errado na recuperação do arranque: uma instância acabada de lançar, ainda sem estar pronta, era considerada avariada e encerrada, e depois o sistema voltava a lançá-la — o efeito visível era um arranque mais lento. Agora só se julga depois de estar realmente pronta."
       ],
       "lessons": [
-        "Uma regra que existe mas nunca é chamada é o mesmo que não existir: tem de estar no caminho que realmente corre, e não à espera que alguém se lembre.",
-        "Antes de organizar ou limpar dados, escreva o que pretende apagar. O que foi criado por outros, as versões antigas e tudo o que possa servir de ponto de restauro ficam.",
-        "Tratar dados ilegíveis como vazios e gravá-los de volta sobrescreve em silêncio o conteúdo original. Se a leitura falhar, pare ou volte à cópia de segurança.",
-        "Se o mesmo problema aparece duas vezes, suba o nível da regra de verificação em vez de tapar outro buraco; à terceira, é a própria abordagem que tem de mudar.",
-        "«Feito» exige prova repetível: mau antes, bom depois, e executado uma vez do ponto de vista do utilizador.",
-        "Um ficheiro alterado não é o mesmo que uma alteração em vigor: confirme que corre mesmo no caminho certo antes de considerar entregue."
+        "Quando a rede cai, as falhas acumulam-se e parecem uma avaria do próprio serviço. Separe «não há internet» de «há um erro no programa» antes de mexer em qualquer coisa.",
+        "Se o mesmo tipo de erro se repete em pouco tempo, verifique primeiro se é a mesma causa na mesma janela, em vez de o tratar como muitos problemas separados.",
+        "Um aviso como «erro do modelo» no registo às vezes é só a camada mais externa; a falha real está uma camada abaixo, na leitura e escrita. Veja uma camada mais fundo antes de concluir.",
+        "Primeiro a conclusão, depois os dados, e a última linha reservada a um único passo seguinte claro.",
+        "Antes de assumir qualquer processo novo, percorra a sua lista de aceitação ponto por ponto e só então diga que está assumido — não basta «li a documentação»."
       ]
     },
     "ar": {
-      "summary": "لا توجد نسخة جديدة اليوم، والإصدار ما زال 1.6.8. [إصلاح] كان فحص المحتوى قبل النشر خطوة يجب أن يتذكّر أحد تنفيذها يدويًا؛ أصبح الآن داخل مسار النشر نفسه، فأي محتوى لا يجتاز الفحص لا يخرج إطلاقًا. [تحسين] تنظيف البيانات الليلي يعيد كتابة جداول كاملة، فيُبطئ العمل الآخر في الفترة نفسها؛ هذه المرة قِسنا الكلفة وأدرجناها في قائمة الإصدار القادم. [ما تعلّمناه] من مكتبة خبرتنا: (١) قاعدة موجودة لكن لا يستدعيها أحد كأنها غير موجودة؛ (٢) راجع القائمة قبل النشر، ثم افتح الصفحة وتحقق بعينك بعد النشر — إن غاب خطوة فالعمل غير مكتمل؛ (٣) اعتبار البيانات غير المقروءة فارغة وإعادة كتابتها يطمس المحتوى الأصلي بصمت؛ فإن فشلت القراءة فتوقّف أو ارجع إلى النسخة الاحتياطية.",
+      "summary": "لا توجد نسخة جديدة اليوم، والإصدار ما زال 1.6.8. [إصلاح] كان منطق الاستعادة التلقائية عند بدء التشغيل يخطئ: العملية الجديدة التي بدأت للتو ولم تكن جاهزة في ثوانيها الأولى تُعدّ «متعطلة» فتُنهى ثم يُعاد تشغيلها، فيبدو بدء التشغيل أبطأ. الآن لا يُحكم إلا بعد جهوزيتها فعليًا. [تحسين] كل مهمة مجدولة تترك الآن سجل تنفيذ: متى عملت، وهل نجحت أم فشلت، وإلى أي فئة يعود الفشل. ننظر في السجل أولًا ثم نستنتج. [ما تعلّمناه] من مكتبة خبرتنا: (١) اذكر الخلاصة أولًا ثم البيانات، واجعل السطر الأخير خطوة تالية واحدة واضحة؛ (٢) قبل تسلّم أي مسار جديد، نفّذ قائمة القبول الخاصة به بندًا بندًا ثم قل إنه مُتسلَّم؛ (٣) عند انقطاع الشبكة تتراكم الإخفاقات وتبدو كعطل في الخدمة نفسها — افصل أولًا بين «لا إنترنت» و«خطأ في البرنامج».",
       "skills": [
-        "ثبّتنا ثلاث خطوات: مراجعة القائمة قبل النشر، ثم النشر حسب القائمة، ثم فتح الصفحة والتحقق. وإن خلت خطوة من دليل، فهذه الجولة غير مكتملة.",
-        "عند تكرار الخطأ نفسه مرة ثانية نتوقف عن سدّ الثقوب واحدًا واحدًا، ونرفع مستوى قاعدة الفحص لتوقفه بنفسها في المرة القادمة."
+        "كل مهمة مجدولة تحتفظ الآن بسجل تنفيذ: متى عملت، ونجاح أو فشل، وفئة الفشل. يُراجع السجل قبل أي استنتاج.",
+        "صار الحكم عند بدء التشغيل ينتظر الجهوزية بدل انتظار أعمى لعشر ثوانٍ. الأفضل أن نحكم بعد قليل من أن نُنهي نسخة لا تزال قيد التشغيل."
       ],
       "bugs": [
-        "كان فحص المحتوى قبل النشر يعتمد على تذكّر أحدهم تشغيله يدويًا. أصبح الآن مدمجًا في خطوة النشر: ما لا يستوفي الشرط يُمنع في مكانه ولا يخرج."
+        "خطأ في الحكم عند الاستعادة التلقائية: نسخة بدأت للتو ولم تكن جاهزة عُدّت معطوبة فأُنهيت، ثم أعاد النظام تشغيلها — والظاهر أن بدء التشغيل صار أبطأ. الآن لا يُحكم إلا بعد جهوزيتها فعليًا."
       ],
       "lessons": [
-        "قاعدة موجودة لكن لا يستدعيها أحد كأنها غير موجودة: يجب أن تكون في المسار الذي يُنفَّذ فعلًا، لا أن تنتظر تذكّر أحد.",
-        "قبل ترتيب البيانات أو حذفها، اكتب قائمة بما تنوي حذفه. ما أنشأه الآخرون، والنسخ القديمة، وكل ما يصلح كنقطة رجوع يبقى.",
-        "اعتبار البيانات غير المقروءة فارغة وإعادة كتابتها يطمس المحتوى الأصلي بصمت. فإن فشلت القراءة فتوقّف أو ارجع إلى النسخة الاحتياطية.",
-        "إذا تكرر المشكلة مرة ثانية فارفع مستوى قاعدة الفحص بدل سدّ ثقب آخر؛ وإن تكررت ثالثةً فالطريقة نفسها تحتاج تغييرًا.",
-        "«تم» يحتاج دليلًا قابلًا للتكرار: معطوب قبل، سليم بعد، ويُشغَّل مرة واحدة من منظور المستخدم.",
-        "تعديل الملف ليس كتطبيق التعديل: تأكد أنه يعمل فعلًا على المسار الصحيح قبل اعتباره مُسلَّمًا."
+        "عند انقطاع الشبكة تتراكم الإخفاقات وتبدو كعطل في الخدمة نفسها. افصل أولًا بين «لا إنترنت» و«خطأ في البرنامج» قبل أن تلمس أي شيء.",
+        "إذا تكرر النوع نفسه من الخطأ في وقت قصير، فتحقق أولًا مما إذا كان السبب نفسه في الفترة نفسها، لا أن تعالجه كعدة مشكلات منفصلة.",
+        "عبارة مثل «خطأ في النموذج» في السجل قد تكون مجرد الغلاف الخارجي؛ الخطأ الحقيقي في طبقة أعمق عند القراءة والكتابة. انزل طبقة قبل أن تستنتج.",
+        "اذكر الخلاصة أولًا ثم البيانات، واحفظ السطر الأخير لخطوة تالية واحدة واضحة.",
+        "قبل تسلّم أي مسار جديد، نفّذ قائمة القبول الخاصة به بندًا بندًا ثم قل إنه مُتسلَّم — لا «قرأت الوثائق»."
       ]
     }
   }
